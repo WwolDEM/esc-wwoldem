@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>esc+ — личная страница</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+/* Личная страница участника esc+. Стиль как у главной (ESC-журнал),
+   а сама страница — коллаж: предметы падают сверху, их можно хватать и бросать.
+   У каждого esc+ своя тема и свои активности (см. ROOMS в data.js). */
+:root{--bk:#000;--wh:#fff;--pk:#FF1468;--pk2:#FF2070;--vi:#9381FF;--ye:#FFCC01;--gr:#B1FA63;--g1:#1A1A1A;
+  --bg:var(--bk);--fg:var(--wh);--acc:var(--pk);
+  --font:"Helvetica Neue",Helvetica,Arial,sans-serif}
+body.day{--bg:#fff;--fg:#000}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--fg);font:400 18px/1.25 var(--font);-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-font-smoothing:antialiased;transition:background .6s,color .6s;user-select:none;-webkit-user-select:none}
+a{color:inherit}
+.logo-svg{display:block;fill:var(--pk)}
+
+.top{position:fixed;left:0;right:0;top:0;z-index:20;height:80px;display:flex;align-items:center;gap:32px;padding:0 20px;pointer-events:none}
+.top>*{pointer-events:auto}
+.top .logo-svg{width:125px;height:50px}
+.top nav{margin-left:auto;display:flex;gap:42px;font-size:17px;text-transform:uppercase;letter-spacing:-.32px}
+.top nav a{text-decoration:none;transition:color .3s}
+.top nav a:hover{color:var(--pk)}
+
+.caption{position:fixed;left:20px;top:96px;z-index:20;font-size:17px;text-transform:uppercase;letter-spacing:-.32px;display:flex;gap:16px;align-items:baseline;opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .3s;pointer-events:none;max-width:calc(100% - 40px)}
+.caption.on{opacity:1;transform:none}
+.caption b{font-weight:400;color:var(--acc)}
+.caption i{font-style:normal;opacity:.6}
+
+.hint{position:fixed;right:20px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;font-size:14px;text-transform:uppercase;pointer-events:none;opacity:.7}
+.back{position:fixed;left:20px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;font-size:17px;text-decoration:underline;text-underline-offset:3px;transition:color .3s}
+.back:hover{color:var(--pk)}
+.floorline{position:fixed;left:0;right:0;bottom:56px;height:1px;background:var(--fg);opacity:.25;z-index:4;pointer-events:none}
+.flashfx{position:fixed;inset:0;z-index:30;background:#fff;opacity:0;pointer-events:none;transition:opacity .7s}
+.flashfx.on{opacity:1;transition:none}
+
+#stage{position:fixed;inset:0;z-index:5;touch-action:none}
+#stage.grab{cursor:grab}
+#stage.grabbing{cursor:grabbing}
+.it{position:absolute;left:0;top:0;will-change:transform;pointer-events:none}
+.num{position:absolute;left:-1px;top:-1px;background:var(--pk);color:var(--wh);font-size:13px;line-height:1;padding:5px 6px;z-index:2}
+.round .num,.burst .num,.svgit .num{left:50%;top:-4px;transform:translateX(-50%)}
+.active::after{content:"";position:absolute;right:6px;bottom:6px;width:9px;height:9px;background:var(--wh);border:1px solid #000;z-index:3}
+.round.active::after,.burst.active::after,.svgit.active::after{right:50%;bottom:4px;transform:translateX(50%)}
+.photo img,.round img{display:block;width:100%;height:100%;object-fit:cover}
+.round{border-radius:50%;overflow:visible}
+.round img{border-radius:50%}
+.bw img{filter:grayscale(1);transition:filter .4s}
+body.colorize .bw img{filter:none}
+svg.fill{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;text-transform:uppercase;line-height:1;padding:8%}
+
+.namecard{background:var(--fg);color:var(--bg);padding:14px 18px;display:flex;flex-direction:column;justify-content:space-between;transition:background .6s,color .6s}
+.namecard .n{line-height:.95;text-transform:uppercase}
+.namecard .m{font-weight:700;font-size:13px;text-transform:uppercase}
+.stk{background:var(--pk);color:var(--wh);text-transform:uppercase;display:flex;align-items:center;justify-content:center}
+.tg{background:var(--pk2);color:var(--wh);text-transform:uppercase;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.05;padding:10px}
+.key{background:var(--g1);color:var(--wh);border:2px solid var(--wh);display:flex;flex-direction:column;justify-content:space-between;padding:10px 12px}
+.key small{font-size:11px;text-transform:uppercase;opacity:.6}
+body.day .key{background:#fff;color:#000;border-color:#000}
+.quote{background:var(--acc);color:#000;padding:16px 18px;line-height:1.2;display:flex;align-items:center;transition:background .4s}
+.sheet{background:var(--acc);color:#000;padding:10px;display:flex;flex-direction:column;justify-content:space-between;text-transform:uppercase;font-weight:700;transition:background .4s;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 2px,transparent 2px 7px)}
+.sheet span{font-weight:400;font-size:11px}
+.clap{background:var(--fg);color:var(--bg);display:flex;flex-direction:column}
+.clap .stripes{height:26%;background:repeating-linear-gradient(-45deg,var(--fg) 0 14px,var(--bg) 14px 28px);border-bottom:3px solid var(--bg)}
+.clap .tx{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;text-transform:uppercase;font-size:13px;font-weight:700}
+.clap .tx b{font-weight:400;font-size:24px}
+.film{background:#111;padding:12px 0;display:flex}
+.film::before,.film::after{content:"";position:absolute;left:0;right:0;height:12px;background:repeating-linear-gradient(90deg,transparent 0 6px,#ddd 6px 14px,transparent 14px 20px)}
+.film::before{top:0}.film::after{bottom:0}
+.film img{width:100%;height:100%;object-fit:cover;display:block}
+.spool{display:flex;flex-direction:column}
+.spool i{height:14%;background:#c9a978}
+.spool b{flex:1;background:repeating-linear-gradient(0deg,var(--acc) 0 3px,#0a0 3px 4px);display:flex;align-items:center;justify-content:center;color:#000;font-size:12px;text-transform:uppercase;writing-mode:vertical-rl}
+.ticket{background:var(--acc);color:#000;display:flex;align-items:center;padding:0 22px;text-transform:uppercase;font-size:14px;line-height:1.15;clip-path:polygon(0 0,100% 0,100% 38%,96% 50%,100% 62%,100% 100%,0 100%,0 62%,4% 50%,0 38%);transition:background .4s}
+.ticket::before{content:"";position:absolute;left:72%;top:8px;bottom:8px;border-left:2px dashed rgba(0,0,0,.5)}
+
+@media (max-width:700px){
+  .top{height:64px}.top .logo-svg{width:80px;height:35px}
+  .top nav{gap:18px;font-size:14px}
+  .caption{top:72px;font-size:14px;flex-wrap:wrap;gap:4px 10px}
+  .hint{font-size:12px;bottom:calc(19px + env(safe-area-inset-bottom))}.hide-s{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="logo" viewBox="0 0 125 50"><path d="M112.603 30.2085C111.578 36.325 108.269 39.3938 102.676 39.3938C99.2393 39.3938 96.5921 38.1412 94.6921 35.6362C92.792 33.1311 91.8527 29.624 91.8527 25.0939C91.8527 20.4387 92.835 16.8063 94.7774 14.1968C96.7413 11.5874 99.4523 10.2722 102.953 10.2722C108.119 10.2722 111.194 12.9025 112.154 18.1215H124.707C124.173 12.819 121.931 8.62307 118.025 5.53345C114.118 2.44385 109.059 0.899048 102.868 0.899048C95.6528 0.899048 89.8459 3.13274 85.4915 7.60012C84.0611 9.06144 82.8866 10.6688 81.9265 12.4224C81.1787 8.93618 79.3647 6.26409 76.4185 4.40616C72.6614 2.06808 67.8797 0.899048 62.0518 0.899048C55.5408 0.899048 50.5242 2.10983 46.9805 4.51054C44.6323 6.09709 43.0739 8.14292 42.284 10.648C41.665 9.68773 40.9819 8.76915 40.2133 7.9133C36.0506 3.23712 30.4362 0.899048 23.3916 0.899048C16.603 0.899048 11.0101 3.19537 6.61247 7.78804C2.2149 12.3807 0.0161133 18.205 0.0161133 25.261C0.0161133 32.4422 2.19355 38.2038 6.56978 42.5668C10.9247 46.9299 16.6884 49.101 23.8612 49.101C29.2194 49.101 33.8305 47.7441 37.7157 45.0302C39.5089 43.7777 41.0459 42.2746 42.3267 40.5628C43.3728 42.3581 44.8884 43.8194 46.8738 45.1137C50.9724 47.7649 56.1812 49.0801 62.5001 49.0801C69.118 49.0801 74.3263 47.7023 78.1264 44.9258C80.2825 43.3393 81.8405 41.4396 82.759 39.2059C83.5276 40.354 84.4239 41.4396 85.427 42.4416C89.7605 46.742 95.503 48.8922 102.676 48.8922C108.867 48.8922 113.947 47.243 117.896 43.9447C121.846 40.6463 124.194 36.0536 124.984 30.1667H112.603V30.2085ZM16.3682 12.7356C18.2255 10.9194 20.5737 10.0008 23.4129 10.0008C26.4229 10.0008 28.7711 10.9611 30.4576 12.8608C32.144 14.7813 33.126 17.2238 33.4462 20.2299H13.0167C13.3796 17.0568 14.4897 14.5517 16.3682 12.7356ZM68.9467 38.9972C67.4101 40.02 65.3393 40.5419 62.7562 40.5419C56.5655 40.5419 53.342 38.7258 51.9971 33.653H33.4035C31.589 38.0577 28.4296 40.2706 23.9252 40.2706C20.4883 40.2706 17.8199 39.2476 15.9413 37.181C14.0414 35.1142 13.0594 32.1291 13.0167 28.1835H46.4254V26.9519C46.4254 26.0124 46.4041 25.0939 46.34 24.1963C46.5322 24.3007 46.7243 24.405 46.9164 24.5094C47.9197 25.0104 48.7096 25.4279 49.3073 25.7411C49.905 26.0751 50.8657 26.4091 52.1465 26.764C53.4488 27.1189 54.3667 27.3694 54.9431 27.5155C55.5195 27.6616 56.5228 27.8913 57.9744 28.1835C59.4261 28.4758 60.344 28.6846 60.7709 28.8098C60.9417 28.8724 61.1978 28.9351 61.4968 28.9768C65.2326 29.8118 67.7944 30.5634 69.1818 31.2731C70.5692 31.9829 71.2525 33.1937 71.2525 34.8846C71.2525 36.5964 70.4839 37.9742 68.9467 38.9972ZM75.5861 22.2131C73.729 21.4825 72.1488 20.9397 70.8467 20.6265C69.5446 20.3134 67.8159 19.9377 65.6595 19.5201C65.3606 19.4575 64.8696 19.374 64.2078 19.2488C60.472 18.4763 57.889 17.7875 56.4374 17.1195C54.9857 16.4723 54.26 15.3241 54.26 13.675C54.26 12.2554 54.9004 11.149 56.1599 10.3557C57.4194 9.56247 59.1912 9.16581 61.4968 9.16581C64.2078 9.16581 66.2572 9.64595 67.6876 10.5854C69.0965 11.5248 69.9928 13.153 70.3562 15.4494H80.5384C79.5992 18.0171 79.0657 20.8353 78.9589 23.9249C78.0626 23.3195 76.9312 22.7559 75.5861 22.2131Z"/></symbol></defs></svg>
+
+<header class="top">
+  <a href="index.html" aria-label="esc — на главную"><svg class="logo-svg"><use href="#logo"/></svg></a>
+  <nav id="links"></nav>
+</header>
+<div class="caption" id="caption"></div>
+<div id="stage" aria-label="Коллаж: предметы можно хватать и бросать"></div>
+<div class="floorline"></div>
+<div class="flashfx" id="flash"></div>
+<a class="back" href="index.html">Все студенты</a>
+<div class="hint">Хватай и бросай<span class="hide-s"> · нажми на предмет с точкой</span></div>
+
+<script src="matter.min.js"></script>
+<script src="data.js"></script>
+<script>
+const {Engine,Runner,Bodies,Body,Composite,Mouse,MouseConstraint,Query,Events,Vector}=Matter;
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+/* ===== кого показываем ===== */
+const id=+(new URLSearchParams(location.search).get('id')||0);
+const P=S[id]||S[0];
+const ROOM=(window.ROOMS&&ROOMS[P.id])||{acc:GOALS[P.g].c,items:['img/ameli_1.jpg','img/ig_1.jpg','img/img_7630.jpg','img/nast_1.jpg'].filter(s=>s!==P.photo).map(src=>({t:'photo',src,cap:'Подпись к фото',date:''}))};
+document.title=`${P.n} — esc+`;
+document.body.style.setProperty('--acc',`var(--${ROOM.acc})`);
+const tg=P.tg||'https://t.me/bd_znakomstva';
+$('#links').innerHTML=`<a href="${esc(tg)}">Telegram</a><a href="index.html">Все студенты</a>`;
+
+/* ===== масштаб под экран ===== */
+const stage=$('#stage');
+let W=innerWidth,H=innerHeight;
+const K=W<700?Math.max(.5,Math.min(.62,W/640)):Math.max(.55,Math.min(1.1,Math.min(W/1440,H/860)));
+const px=v=>Math.round(v*K);
+
+/* ===== физика ===== */
+const engine=Engine.create({gravity:{y:1.1}});
+const world=engine.world;
+const T=400;
+const FLOOR=()=>H-56; // пол чуть выше низа экрана: под кучей остаётся полоса для ссылок
+let walls=[],ceiling=null;
+function makeWalls(){
+  walls.forEach(w=>Composite.remove(world,w));
+  walls=[Bodies.rectangle(W/2,FLOOR()+T/2,W*3,T,{isStatic:true}),
+         Bodies.rectangle(-T/2,H/2-2000,T,H+4000,{isStatic:true}),
+         Bodies.rectangle(W+T/2,H/2-2000,T,H+4000,{isStatic:true})];
+  Composite.add(world,walls);
+}
+makeWalls();
+
+const items=[];let n=0;
+const PHYS={restitution:.22,friction:.5,frictionAir:.012,density:.0016};
+// shape: 'rect' | 'circle' | {sides}
+function addItem(el,w,h,opt={}){
+  el.classList.add('it');el.style.width=w+'px';el.style.height=h+'px';
+  if(opt.tap)el.classList.add('active');
+  if(opt.num!==false){n++;const t=document.createElement('span');t.className='num';t.textContent=String(n).padStart(2,'0');el.appendChild(t);}
+  el.style.transform='translate(-9999px,-9999px)';
+  stage.appendChild(el);
+  const x=w/2+40+Math.random()*Math.max(1,W-w-80),y=-h-Math.random()*240;
+  let body;
+  if(opt.shape==='circle')body=Bodies.circle(x,y,w/2,PHYS);
+  else if(opt.shape&&opt.shape.sides){
+    body=Bodies.polygon(x,y,opt.shape.sides,w/2,PHYS);
+    // рисуем ровно ту фигуру, что в физике
+    const pts=body.vertices.map(v=>`${(v.x-x+w/2).toFixed(1)},${(v.y-y+h/2).toFixed(1)}`).join(' ');
+    el.insertAdjacentHTML('afterbegin',`<svg class="fill" viewBox="0 0 ${w} ${h}"><polygon points="${pts}" fill="${opt.shape.fill||'var(--acc)'}"/></svg>`);
+  } else body=Bodies.rectangle(x,y,w,h,{...PHYS,chamfer:{radius:1}});
+  Body.setAngle(body,rnd(-.6,.6));Body.setAngularVelocity(body,rnd(-.04,.04));
+  const it={el,body,w,h,onTap:opt.tap,num:opt.num===false?'':String(n).padStart(2,'0')};body.plugin.it=it;
+  items.push(it);
+  return it;
+}
+const div=(cls,html='')=>{const d=document.createElement('div');d.className=cls;d.innerHTML=html;return d;};
+let started=false;
+function spawn(it,delay=0){setTimeout(()=>Composite.add(world,it.body),delay);}
+
+/* ===== подпись в шапке ===== */
+let capTimer;
+function caption(num,text,date,keep){
+  const c=$('#caption');
+  c.innerHTML=`${num?`<b>${esc(num)}</b>`:''}<span>${esc(text)}</span>${date?`<i>${esc(date)}</i>`:''}`;
+  c.classList.add('on');clearTimeout(capTimer);if(!keep)capTimer=setTimeout(()=>c.classList.remove('on'),4500);
+}
+const jump=(it,f=14)=>{Body.setVelocity(it.body,{x:rnd(-3,3),y:-f});Body.setAngularVelocity(it.body,rnd(-.2,.2));};
+const capTap=o=>it=>{jump(it,8);caption(it.num,o.cap||'',o.date||'');};
+
+/* ===== фигуры ===== */
+function burstSVG(d,inner,fill){ // колючая звезда
+  const N=18,R=50,r=40,pts=[];for(let i=0;i<N*2;i++){const a=Math.PI*i/N,rr=i%2?r:R;pts.push(`${50+rr*Math.cos(a)},${50+rr*Math.sin(a)}`);}
+  return `<svg class="fill" viewBox="0 0 100 100"><polygon points="${pts.join(' ')}" fill="${fill}"/>${inner}</svg>`;
+}
+let clipN=0;
+const ACC=()=>getComputedStyle(document.body).getPropertyValue('--acc');
+
+/* ===== эффекты, которые работают каждый кадр ===== */
+const effects=new Set();
+Events.on(engine,'beforeUpdate',()=>effects.forEach(f=>f()));
+
+/* ===== активности ===== */
+const MAKERS={
+  photo(o){const el=div('photo'+(o.bw?' bw':''),`<img src="${esc(o.src)}" alt="">`);return addItem(el,px(o.w||240),px(o.w||240),{tap:capTap(o),img:true});},
+  round(o){const d=px(o.d||220);const el=div('round'+(o.bw?' bw':''),`<img src="${esc(o.src)}" alt="">`);return addItem(el,d,d,{shape:'circle',tap:capTap(o)});},
+  burst(o){const d=px(o.d||280);clipN++;
+    const inner=o.src?`<defs><clipPath id="c${clipN}"><circle cx="50" cy="50" r="31"/></clipPath></defs><image href="${esc(o.src)}" x="19" y="19" width="62" height="62" preserveAspectRatio="xMidYMid slice" clip-path="url(#c${clipN})"/>`
+      :`<text x="50" y="55" text-anchor="middle" font-family="Helvetica Neue,Arial" font-size="${o.text.length>5?13:17}" fill="#000">${esc(o.text)}</text>`;
+    const el=div('burst',burstSVG(d,inner,'var(--acc)'));return addItem(el,d,d,{shape:'circle',tap:capTap(o)});},
+  poly(o){const d=px(o.d||200);const el=div('svgit',`<div class="lbl" style="font-size:${px(26)}px;color:#000">${esc(o.text||'')}</div>`);
+    return addItem(el,d,d,{shape:{sides:o.sides||6},tap:o.cap?capTap(o):null});},
+  quote(o){const el=div('quote',esc(`«${o.text}»`));el.style.fontSize=px(24)+'px';return addItem(el,px(330),px(130));},
+
+  // АЛИСА: ризограф печатает листы зина
+  riso(){const d=px(170);const el=div('svgit',`<svg class="fill" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#fff"/><circle cx="50" cy="50" r="42" fill="none" stroke="#000" stroke-width="2" stroke-dasharray="4 4"/></svg><div class="lbl" style="font-size:${px(22)}px;color:#000">Печать<br>зина</div>`);
+    let printed=[];
+    return addItem(el,d,d,{shape:'circle',tap:it=>{jump(it,6);caption(it.num,'Ризограф печатает пять страниц зина','тираж 50');
+      for(let i=0;i<5;i++){const s=div('sheet',`ЗИН №2<span>стр. ${printed.length+1}</span>`);s.style.fontSize=px(18)+'px';
+        const p=addItem(s,px(120),px(160),{num:false});Body.setPosition(p.body,{x:it.body.position.x+rnd(-80,80),y:-200-i*120});spawn(p,i*140);printed.push(p);}
+      while(printed.length>20){const old=printed.shift();Composite.remove(world,old.body);old.el.remove();items.splice(items.indexOf(old),1);}
+    }});},
+  // АЛИСА: банка краски — меняет цвет темы
+  ink(){const d=px(150);const cols=['ye','pk','gr','vi'];let k=0;
+    const el=div('svgit',`<svg class="fill" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="var(--acc)"/><circle cx="50" cy="50" r="50" fill="none" stroke="#000" stroke-width="4"/></svg><div class="lbl" style="font-size:${px(18)}px;color:#000">Сменить<br>краску</div>`);
+    return addItem(el,d,d,{shape:'circle',tap:it=>{k=(k+1)%cols.length;document.body.style.setProperty('--acc',`var(--${cols[k]})`);jump(it,7);caption(it.num,'Новая краска для ризографа','');}});},
+
+  // ТИМУР: хлопушка — замедленная съёмка
+  clap(){let slow=false;const el=div('clap',`<div class="stripes"></div><div class="tx"><span>Сцена 4 · дубль 2</span><b>Мотор!</b></div>`);
+    return addItem(el,px(230),px(170),{tap:it=>{slow=!slow;engine.timing.timeScale=slow?.18:1;
+      if(slow){items.forEach(i=>Body.setVelocity(i.body,{x:rnd(-6,6),y:rnd(-18,-8)}));}
+      caption(it.num,slow?'Замедленная съёмка — нажми ещё раз, чтобы выключить':'Снято!','',slow);}});},
+  // ТИМУР: невесомость
+  zerog(){let on=false;const d=px(150);
+    const el=div('svgit',`<svg class="fill" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="var(--acc)"/><ellipse cx="50" cy="50" rx="62" ry="14" fill="none" stroke="var(--fg)" stroke-width="3" transform="rotate(-20 50 50)"/></svg><div class="lbl" style="font-size:${px(30)}px;color:#000">0g</div>`);
+    return addItem(el,d,d,{shape:'circle',tap:it=>{on=!on;engine.gravity.y=on?0:1.1;
+      if(on){ceiling=Bodies.rectangle(W/2,-T/2,W*3,T,{isStatic:true});Composite.add(world,ceiling);items.forEach(i=>{Body.setVelocity(i.body,{x:rnd(-4,4),y:rnd(-9,-3)});Body.setAngularVelocity(i.body,rnd(-.05,.05));});}
+      else if(ceiling){Composite.remove(world,ceiling);ceiling=null;}
+      caption(it.num,on?'Невесомость — нажми ещё раз, чтобы вернуть гравитацию':'Гравитация вернулась','',on);}});},
+  // ТИМУР: плёнка — покадровая анимация
+  film(o){const el=div('film',`<img src="${esc(o.frames[0])}" alt="">`);let playing=false;
+    return addItem(el,px(300),px(200),{tap:it=>{if(playing)return;playing=true;caption(it.num,o.cap,o.date);let f=0;
+      const im=el.querySelector('img');const t=setInterval(()=>{f++;im.src=o.frames[f%o.frames.length];if(f>=o.frames.length*4){clearInterval(t);playing=false;}},83);}});},
+
+  // КСЕНИЯ: пуговица
+  button(){const d=px(rnd(56,96));const cols=['var(--acc)','#fff','#FFCC01','#9381FF','#FF1468'];const c=cols[Math.floor(Math.random()*cols.length)];
+    const el=div('svgit',`<svg class="fill" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="${c}"/><circle cx="50" cy="50" r="38" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="4"/>${[[40,40],[60,40],[40,60],[60,60]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="var(--bg)"/>`).join('')}</svg>`);
+    return addItem(el,d,d,{shape:'circle',num:false});},
+  // КСЕНИЯ: магнит — всё притягивается к нему
+  magnet(){const w=px(170),h=px(150);
+    const el=div('svgit',`<svg class="fill" viewBox="0 0 100 88"><path d="M0 0h34v50a16 16 0 0 0 32 0V0h34v50a50 50 0 0 1-100 0z" fill="#FF1468"/><rect x="0" y="0" width="34" height="16" fill="#ddd"/><rect x="66" y="0" width="34" height="16" fill="#ddd"/></svg>`);
+    let on=false;
+    const it=addItem(el,w,h,{tap:it=>{if(on)return;on=true;caption(it.num,'Магнит! Всё притягивается','');
+      const pull=()=>items.forEach(i=>{if(i===it)return;const d=Vector.sub(it.body.position,i.body.position),L=Vector.magnitude(d)||1;Body.applyForce(i.body,i.body.position,Vector.mult(d,i.body.mass*.0012/L));});
+      effects.add(pull);setTimeout(()=>{effects.delete(pull);on=false;},2200);}});return it;},
+  // КСЕНИЯ: катушка ниток — встряхивает всё
+  spool(){const el=div('spool','<i></i><b>нитки</b><i></i>');
+    return addItem(el,px(90),px(150),{tap:it=>{items.forEach(i=>{Body.setVelocity(i.body,{x:rnd(-8,8),y:rnd(-22,-10)});Body.setAngularVelocity(i.body,rnd(-.3,.3));});caption(it.num,'Встряхнули мастерскую','');}});},
+  // КСЕНИЯ: бирка
+  tag(o){const d=px(170);const el=div('svgit',`<div class="lbl" style="font-size:${px(17)}px;color:#000">Made<br>in B&amp;D</div>`);
+    return addItem(el,d,d,{shape:{sides:8,fill:'#fff'},tap:capTap(o)});},
+
+  // ЛИЗА: пластинка — играет мелодия
+  record(o){const d=px(300);let ctx=null,timer=null,spin=null;
+    const el=div('svgit',`<svg class="fill" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#0b0b0b"/>${[46,42,38,34,30,26].map(r=>`<circle cx="50" cy="50" r="${r}" fill="none" stroke="#262626" stroke-width=".6"/>`).join('')}<circle cx="50" cy="50" r="17" fill="var(--acc)"/><text x="50" y="49" text-anchor="middle" font-family="Helvetica Neue,Arial" font-size="5" fill="#000">ESC RECORDS</text><text x="50" y="56" text-anchor="middle" font-family="Helvetica Neue,Arial" font-size="3.6" fill="#000">${esc(o.title||'')}</text><circle cx="50" cy="50" r="1.6" fill="#000"/></svg>`);
+    const notes=[0,4,7,11,12,11,7,4, -3,0,4,7,9,7,4,0];
+    const stop=()=>{clearInterval(timer);timer=null;effects.delete(spin);$('#caption').classList.remove('on');};
+    return addItem(el,d,d,{shape:'circle',tap:it=>{
+      if(timer){stop();return;}
+      ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();let k=0;
+      const play=()=>{const f=261.63*Math.pow(2,notes[k%notes.length]/12);k++;const o1=ctx.createOscillator(),g=ctx.createGain();o1.type='triangle';o1.frequency.value=f;
+        g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.12,ctx.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.32);o1.connect(g).connect(ctx.destination);o1.start();o1.stop(ctx.currentTime+.35);};
+      play();timer=setInterval(play,230);spin=()=>Body.setAngularVelocity(it.body,.12);effects.add(spin);
+      caption('♪',o.cap||'Сейчас играет','нажми ещё раз — пауза',true);}});},
+  // ЛИЗА: вспышка — фото становятся цветными
+  flash(){const w=px(190),h=px(130);
+    const el=div('svgit',`<svg class="fill" viewBox="0 0 100 68"><rect x="0" y="12" width="100" height="56" fill="#111" stroke="#fff" stroke-width="2"/><rect x="10" y="4" width="22" height="10" fill="#fff"/><circle cx="58" cy="40" r="20" fill="#222" stroke="#fff" stroke-width="3"/><circle cx="58" cy="40" r="10" fill="var(--acc)"/><rect x="80" y="18" width="14" height="8" fill="#FFCC01"/></svg>`);
+    return addItem(el,w,h,{tap:it=>{const f=$('#flash');f.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('on')));
+      document.body.classList.add('colorize');caption(it.num,'Вспышка! Плёнка проявилась в цвете','');setTimeout(()=>document.body.classList.remove('colorize'),5000);}});},
+  // ЛИЗА: билет
+  ticket(o){const el=div('ticket',esc(o.text));el.style.fontSize=px(15)+'px';return addItem(el,px(300),px(110),{tap:capTap(o)});}
+};
+
+/* ===== собираем страницу ===== */
+const list=[];
+{const el=div('namecard',`<div class="n" style="font-size:${px(56)}px">${esc(P.n)}</div><div class="m">${GOALS[P.g].name} · ${P.c} курс · ${esc(P.d)}</div>`);
+ list.push(addItem(el,px(420),px(170),{num:false}));}
+{const el=div('stk','esc+');el.style.fontSize=px(44)+'px';
+ list.push(addItem(el,px(170),px(78),{num:false,tap:it=>{jump(it);caption('esc+','Активный участник лаборатории esc','');}}));}
+{const el=div('tg','Написать<br>в Telegram');el.style.fontSize=px(22)+'px';
+ list.push(addItem(el,px(210),px(110),{num:false,tap:()=>{const w=window.open(tg,'_blank','noopener');if(!w)location.href=tg;}}));}
+{const el=div('key',`<span style="font-size:${px(34)}px">esc</span><small>день / ночь</small>`);
+ list.push(addItem(el,px(130),px(130),{num:false,tap:it=>{document.body.classList.toggle('day');jump(it);}}));}
+ROOM.items.forEach(o=>{const f=MAKERS[o.t];if(f)list.push(f(o));});
+
+// фото подгоняем под настоящие пропорции, потом бросаем всё сверху по очереди
+Promise.all(list.filter(it=>it.el.classList.contains('photo')).map(it=>new Promise(r=>{const im=it.el.querySelector('img');
+  const fit=()=>{if(im.naturalWidth){const h=Math.round(it.w*Math.min(1.35,Math.max(.6,im.naturalHeight/im.naturalWidth)));
+    if(h!==it.h){Body.scale(it.body,1,h/it.h);it.h=h;it.el.style.height=h+'px';}}r();};
+  im.complete?fit():(im.onload=fit,im.onerror=r);}))).then(()=>{list.sort(()=>Math.random()-.5).forEach((it,i)=>spawn(it,300+i*160));});
+
+/* ===== мышь и палец: хватать, бросать, нажимать ===== */
+const mouse=Mouse.create(stage);mouse.pixelRatio=1;
+['mousewheel','DOMMouseScroll','wheel'].forEach(e=>stage.removeEventListener(e,mouse.mousewheel));
+const mc=MouseConstraint.create(engine,{mouse,constraint:{stiffness:.25,damping:.08,render:{visible:false}}});
+Composite.add(world,mc);
+const live=()=>Composite.allBodies(world).filter(b=>b.plugin&&b.plugin.it);
+function topAt(p){const hit=Query.point(live(),p);if(!hit.length)return null;return hit.sort((a,b)=>(+b.plugin.it.el.style.zIndex||0)-(+a.plugin.it.el.style.zIndex||0))[0];}
+let down=null,zTop=10;
+stage.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now(),b:topAt({x:e.clientX,y:e.clientY})};if(down.b)down.b.plugin.it.el.style.zIndex=++zTop;});
+stage.addEventListener('pointerup',e=>{
+  if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);
+  if(down.b&&moved<6&&performance.now()-down.t<350){const it=down.b.plugin.it;if(it.onTap)it.onTap(it);}
+  down=null;
+});
+Events.on(mc,'startdrag',()=>stage.classList.add('grabbing'));
+Events.on(mc,'enddrag',()=>stage.classList.remove('grabbing'));
+stage.addEventListener('pointermove',e=>{stage.classList.toggle('grab',!!topAt({x:e.clientX,y:e.clientY}));});
+
+/* ===== отрисовка ===== */
+function render(){
+  items.forEach(it=>{const b=it.body;
+    if(b.position.y>H+500||b.position.x<-500||b.position.x>W+500){Body.setPosition(b,{x:W/2+rnd(-200,200),y:-200});Body.setVelocity(b,{x:0,y:0});}
+    it.el.style.transform=`translate(${b.position.x-it.w/2}px,${b.position.y-it.h/2}px) rotate(${b.angle}rad)`;});
+  requestAnimationFrame(render);
+}
+Runner.run(Runner.create(),engine);
+render();
+addEventListener('resize',()=>{W=innerWidth;H=innerHeight;makeWalls();});
+// на телефоне: держим страницу на месте при касаниях
+stage.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+</script>
+</body>
+</html>
