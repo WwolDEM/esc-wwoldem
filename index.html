@@ -279,16 +279,18 @@ a.pph{display:block;color:inherit}
 
 /* заставка: лого «Побег», только при первом заходе */
 .splash{display:none}
-html.splash-on .splash{display:block;position:fixed;inset:0;z-index:1000;background:#000;transition:opacity .45s;cursor:pointer}
+html.splash-on .splash{display:block;position:fixed;inset:0;z-index:1000;cursor:pointer}
+.splash .sp-bg{position:absolute;inset:0;background:#000}
+html.splash-on .top .logo-svg{visibility:hidden} /* лого из заставки само садится на это место */
 html.splash-on body{overflow:hidden}
-.splash.out{opacity:0;pointer-events:none}
-.splash svg{width:100vmin;height:100vmin;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block}
+.splash svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.field.calm .card{animation:none}html.splash-on .splash{display:none}html.splash-on body{overflow:auto}}
 </style>
-<script>try{if(!localStorage.getItem('esc-intro')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('splash-on')}catch(e){}</script>
+<script>/* заставка: первый заход во вкладке или перезагрузка (что именно без кэша — проверяется в конце страницы) */
+try{var n=performance.getEntriesByType('navigation')[0];if((!sessionStorage.getItem('esc-intro')||(n&&n.type==='reload'))&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('splash-on')}catch(e){}</script>
 </head>
 <body>
-<div class="splash" id="splash" aria-hidden="true"><svg viewBox="-78 -115 280 280"><defs><path id="spe" d="M524 226C525 238 525 243 525 250C525 304 517 354 504 392C468 490 381 549 272 549C117 549 22 437 22 256C22 83 116 -23 269 -23C390 -23 488 45 519 152H381C364 109 325 84 274 84C234 84 202 101 182 131C169 151 164 175 162 226ZM164 319C173 402 208 442 270 442C334 442 372 399 379 319Z" transform="matrix(0.09383697813121272,0,0,-0.08426573426573428,-2.06441351888668,47.16188811188811)"/><path id="sps" d="M505 366C503 480 415 549 270 549C133 549 48 480 48 369C48 333 59 302 78 281C97 262 114 253 166 236L333 184C368 173 380 162 380 140C380 107 341 87 276 87C239 87 211 93 193 106C178 117 172 128 166 157H29C33 38 120 -23 284 -23C359 -23 416 -7 456 25C496 57 520 107 520 160C520 230 485 275 414 296L237 347C198 359 188 367 188 389C188 419 220 439 269 439C336 439 369 415 370 366Z" transform="matrix(0.08350305498981668,0,0,-0.08426573426573428,39.17841140529532,47.16188811188811)"/><path id="spc" d="M522 338C512 470 425 549 289 549C127 549 34 443 34 259C34 81 127 -23 287 -23C418 -23 509 58 522 187H388C371 117 343 90 287 90C216 90 174 153 174 259C174 311 184 358 201 390C217 420 248 436 288 436C345 436 372 409 388 338Z" transform="matrix(0.09487704918032787,0,0,-0.08426573426573428,75.17418032786885,47.16188811188811)"/></defs><g id="spScene"></g></svg></div>
+<div class="splash" id="splash" aria-hidden="true"><div class="sp-bg" id="spBg"></div><svg id="spSvg" viewBox="0 0 125 50"><defs><path id="spe" d="M524 226C525 238 525 243 525 250C525 304 517 354 504 392C468 490 381 549 272 549C117 549 22 437 22 256C22 83 116 -23 269 -23C390 -23 488 45 519 152H381C364 109 325 84 274 84C234 84 202 101 182 131C169 151 164 175 162 226ZM164 319C173 402 208 442 270 442C334 442 372 399 379 319Z" transform="matrix(0.09383697813121272,0,0,-0.08426573426573428,-2.06441351888668,47.16188811188811)"/><path id="sps" d="M505 366C503 480 415 549 270 549C133 549 48 480 48 369C48 333 59 302 78 281C97 262 114 253 166 236L333 184C368 173 380 162 380 140C380 107 341 87 276 87C239 87 211 93 193 106C178 117 172 128 166 157H29C33 38 120 -23 284 -23C359 -23 416 -7 456 25C496 57 520 107 520 160C520 230 485 275 414 296L237 347C198 359 188 367 188 389C188 419 220 439 269 439C336 439 369 415 370 366Z" transform="matrix(0.08350305498981668,0,0,-0.08426573426573428,39.17841140529532,47.16188811188811)"/><path id="spc" d="M522 338C512 470 425 549 289 549C127 549 34 443 34 259C34 81 127 -23 287 -23C418 -23 509 58 522 187H388C371 117 343 90 287 90C216 90 174 153 174 259C174 311 184 358 201 390C217 420 248 436 288 436C345 436 372 409 388 338Z" transform="matrix(0.09487704918032787,0,0,-0.08426573426573428,75.17418032786885,47.16188811188811)"/></defs><g id="spScene"></g></svg></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="logo" viewBox="0 0 125 50"><path d="M112.603 30.2085C111.578 36.325 108.269 39.3938 102.676 39.3938C99.2393 39.3938 96.5921 38.1412 94.6921 35.6362C92.792 33.1311 91.8527 29.624 91.8527 25.0939C91.8527 20.4387 92.835 16.8063 94.7774 14.1968C96.7413 11.5874 99.4523 10.2722 102.953 10.2722C108.119 10.2722 111.194 12.9025 112.154 18.1215H124.707C124.173 12.819 121.931 8.62307 118.025 5.53345C114.118 2.44385 109.059 0.899048 102.868 0.899048C95.6528 0.899048 89.8459 3.13274 85.4915 7.60012C84.0611 9.06144 82.8866 10.6688 81.9265 12.4224C81.1787 8.93618 79.3647 6.26409 76.4185 4.40616C72.6614 2.06808 67.8797 0.899048 62.0518 0.899048C55.5408 0.899048 50.5242 2.10983 46.9805 4.51054C44.6323 6.09709 43.0739 8.14292 42.284 10.648C41.665 9.68773 40.9819 8.76915 40.2133 7.9133C36.0506 3.23712 30.4362 0.899048 23.3916 0.899048C16.603 0.899048 11.0101 3.19537 6.61247 7.78804C2.2149 12.3807 0.0161133 18.205 0.0161133 25.261C0.0161133 32.4422 2.19355 38.2038 6.56978 42.5668C10.9247 46.9299 16.6884 49.101 23.8612 49.101C29.2194 49.101 33.8305 47.7441 37.7157 45.0302C39.5089 43.7777 41.0459 42.2746 42.3267 40.5628C43.3728 42.3581 44.8884 43.8194 46.8738 45.1137C50.9724 47.7649 56.1812 49.0801 62.5001 49.0801C69.118 49.0801 74.3263 47.7023 78.1264 44.9258C80.2825 43.3393 81.8405 41.4396 82.759 39.2059C83.5276 40.354 84.4239 41.4396 85.427 42.4416C89.7605 46.742 95.503 48.8922 102.676 48.8922C108.867 48.8922 113.947 47.243 117.896 43.9447C121.846 40.6463 124.194 36.0536 124.984 30.1667H112.603V30.2085ZM16.3682 12.7356C18.2255 10.9194 20.5737 10.0008 23.4129 10.0008C26.4229 10.0008 28.7711 10.9611 30.4576 12.8608C32.144 14.7813 33.126 17.2238 33.4462 20.2299H13.0167C13.3796 17.0568 14.4897 14.5517 16.3682 12.7356ZM68.9467 38.9972C67.4101 40.02 65.3393 40.5419 62.7562 40.5419C56.5655 40.5419 53.342 38.7258 51.9971 33.653H33.4035C31.589 38.0577 28.4296 40.2706 23.9252 40.2706C20.4883 40.2706 17.8199 39.2476 15.9413 37.181C14.0414 35.1142 13.0594 32.1291 13.0167 28.1835H46.4254V26.9519C46.4254 26.0124 46.4041 25.0939 46.34 24.1963C46.5322 24.3007 46.7243 24.405 46.9164 24.5094C47.9197 25.0104 48.7096 25.4279 49.3073 25.7411C49.905 26.0751 50.8657 26.4091 52.1465 26.764C53.4488 27.1189 54.3667 27.3694 54.9431 27.5155C55.5195 27.6616 56.5228 27.8913 57.9744 28.1835C59.4261 28.4758 60.344 28.6846 60.7709 28.8098C60.9417 28.8724 61.1978 28.9351 61.4968 28.9768C65.2326 29.8118 67.7944 30.5634 69.1818 31.2731C70.5692 31.9829 71.2525 33.1937 71.2525 34.8846C71.2525 36.5964 70.4839 37.9742 68.9467 38.9972ZM75.5861 22.2131C73.729 21.4825 72.1488 20.9397 70.8467 20.6265C69.5446 20.3134 67.8159 19.9377 65.6595 19.5201C65.3606 19.4575 64.8696 19.374 64.2078 19.2488C60.472 18.4763 57.889 17.7875 56.4374 17.1195C54.9857 16.4723 54.26 15.3241 54.26 13.675C54.26 12.2554 54.9004 11.149 56.1599 10.3557C57.4194 9.56247 59.1912 9.16581 61.4968 9.16581C64.2078 9.16581 66.2572 9.64595 67.6876 10.5854C69.0965 11.5248 69.9928 13.153 70.3562 15.4494H80.5384C79.5992 18.0171 79.0657 20.8353 78.9589 23.9249C78.0626 23.3195 76.9312 22.7559 75.5861 22.2131Z"/></symbol></defs></svg>
 
@@ -585,45 +587,59 @@ $('#burger').onclick=()=>toggleSheet(true);
 $('#sheetClose').onclick=()=>toggleSheet(false);
 document.querySelectorAll('#sheet nav a').forEach(a=>a.addEventListener('click',()=>toggleSheet(false)));
 
-/* ===== заставка «Побег»: только при первом заходе, потом флаг в localStorage ===== */
+/* ===== заставка «Побег» (до 2 секунд) =====
+   Когда играет: при первом открытии сайта во вкладке (sessionStorage)
+   и при перезагрузке без кэша (Cmd+Shift+R): тогда страница скачивается заново, а не берётся из кэша. */
 if(document.documentElement.classList.contains('splash-on')){(function(){
-const NS='http://www.w3.org/2000/svg',scene=document.getElementById('spScene'),splash=$('#splash');
-try{localStorage.setItem('esc-intro','1')}catch(e){}
-const COLORS=['#9381FF','#FFCC01','#B1FA63'], PINK='#FF1468', LOOP=4.2;
-const L=[ // cx, exit target, enter offset, stagger
- {id:'e',cx:23.6, ex:[-150,-95,-220], en:[-20,150,-90], d:0},
- {id:'s',cx:62.1, ex:[25,165,170],    en:[0,-170,120], d:.07},
- {id:'c',cx:101.5,ex:[175,-70,260],  en:[170,30,200], d:.14}];
+const html=document.documentElement,splash=$('#splash'),svg=$('#spSvg'),bg=$('#spBg'),scene=document.getElementById('spScene');
+let seen=false;try{seen=!!sessionStorage.getItem('esc-intro');sessionStorage.setItem('esc-intro','1');}catch(e){}
+const nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+const fresh=!!(nav&&nav.encodedBodySize>0&&nav.transferSize>nav.encodedBodySize); // скачано заново, не из кэша
+if(seen&&!fresh){html.classList.remove('splash-on');splash.remove();return;}
+const NS='http://www.w3.org/2000/svg',COLORS=['#9381FF','#FFCC01','#B1FA63'],PINK='#FF1468';
+let W=innerWidth,H=innerHeight,s1=Math.min(W*.55/125,H*.32/50),hw=W/2/s1,hh=H/2/s1;
+// куда буквы улетают (ex) и откуда возвращаются (en): за край экрана, какой бы он ни был
+const L=[
+ {id:'e',cx:23.6, ex:[-(hw+110),-.3*hh,-220], en:[-.35*hw,-(hh+80),-110], d:0},
+ {id:'s',cx:62.1, ex:[.12*hw,hh+90,180],      en:[-.1*hw,hh+90,120],     d:.045},
+ {id:'c',cx:101.5,ex:[hw+110,-.4*hh,260],     en:[hw+110,.3*hh,200],     d:.09}];
 const nodes=L.map(l=>{const g=[];for(const c of [...COLORS,PINK]){const u=document.createElementNS(NS,'use');
  u.setAttribute('href','#sp'+l.id);u.setAttribute('fill',c);scene.appendChild(u);g.push(u)}return g});
-const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), seg=(t,a,b)=>cl((t-a)/(b-a));
-const inOut=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2, inBack=x=>2.7*x*x*x-1.7*x*x;
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(t,a,b)=>cl((t-a)/(b-a));
+const inOut=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,inBack=x=>2.7*x*x*x-1.7*x*x;
 const outBack=x=>1+2.4*Math.pow(x-1,3)+1.4*Math.pow(x-1,2);
 const elastic=x=>x<=0?0:x>=1?1:Math.pow(2,-9*x)*Math.sin((x*9-.75)*2*Math.PI/3)+1;
 function pose(l,t){
- t=((t%LOOP)+LOOP)%LOOP; let x=0,y=0,r=0,sx=1,sy=1;
- const a=seg(t,.5,.8);                       // присед перед прыжком
- const ant=inOut(a)*(1-seg(t,.8,.86));
- sx+=.1*ant; sy-=.2*ant;
- const ex=seg(t,.8+l.d,1.45+l.d);           // вылет
- if(ex>0&&t<1.9){const k=inBack(ex);x=l.ex[0]*k;y=l.ex[1]*k;r=l.ex[2]*k;
-  const st=Math.sin(Math.PI*cl(ex*1.6));sy+=.25*st;sx-=.12*st}
- const en=seg(t,2.0+l.d*1.4,2.65+l.d*1.4);   // возвращение
- if(t>=1.9){ if(en<1){const k=1-outBack(en);x=l.en[0]*k;y=l.en[1]*k;r=l.en[2]*k*.6}
-  const ld=seg(t,2.65+l.d*1.4,3.25+l.d*1.4);  // приземление
-  if(ld>0&&ld<1){const s=1-elastic(ld);sy-=.28*s;sx+=.16*s} }
+ let x=0,y=0,r=0,sx=1,sy=1;
+ const ant=inOut(seg(t,0,.16))*(1-seg(t,.16,.2));      // присед
+ sx+=.12*ant;sy-=.22*ant;
+ const ex=seg(t,.16+l.d,.5+l.d);                        // побег
+ if(ex>0&&t<.6){const k=inBack(ex);x=l.ex[0]*k;y=l.ex[1]*k;r=l.ex[2]*k;const st=Math.sin(Math.PI*cl(ex*1.6));sy+=.25*st;sx-=.12*st}
+ if(t>=.6){const en=seg(t,.62+l.d,1+l.d);               // возвращение
+  if(en<1){const k=1-outBack(en);x=l.en[0]*k;y=l.en[1]*k;r=l.en[2]*k*.6}
+  const ld=seg(t,1+l.d,1.38+l.d);                       // приземление
+  if(ld>0&&ld<1){const s=1-elastic(ld);sy-=.28*s;sx+=.16*s}}
  return {x,y,r,sx,sy};
 }
 const tf=(l,p)=>`translate(${p.x} ${p.y}) translate(${l.cx} 25) rotate(${p.r}) translate(${-l.cx} -25) translate(${l.cx} 49.1) scale(${p.sx} ${p.sy}) translate(${-l.cx} -49.1)`;
-function render(t){L.forEach((l,i)=>{const p0=pose(l,t);
- nodes[i].forEach((u,j)=>{const lag=(3-j)*0.035,p=j<3?pose(l,t-lag):p0;
+// в конце большое лого «садится» на место логотипа в шапке
+function camera(t){
+ const r=document.querySelector('.top .logo-svg').getBoundingClientRect();
+ const s2=Math.min(r.width/125,r.height/50),m=inOut(seg(t,1.3,1.8));
+ const s=s1+(s2-s1)*m,cx=W/2+(r.left+r.width/2-W/2)*m,cy=H/2+(r.top+r.height/2-H/2)*m;
+ svg.setAttribute('viewBox',`${62.5-cx/s} ${25-cy/s} ${W/s} ${H/s}`);
+ bg.style.opacity=1-seg(t,1.35,1.75);
+}
+function render(t){camera(t);L.forEach((l,i)=>{const p0=pose(l,t);
+ nodes[i].forEach((u,j)=>{const p=j<3?pose(l,t-(3-j)*.02):p0;
   const moving=j<3?Math.hypot(p.x-p0.x,p.y-p0.y)+Math.abs(p.r-p0.r)*.2:1;
   u.style.display=moving>.4?'':'none';u.setAttribute('transform',tf(l,p))})})}
-const T0=.25,END=3.55;let done=false,t0=performance.now();
-function finish(){if(done)return;done=true;splash.classList.add('out');
-  setTimeout(()=>{document.documentElement.classList.remove('splash-on');splash.remove();},460);}
-(function f(n){if(done)return;const t=T0+(n-t0)/1000;render(Math.min(t,END));if(t>=END)return finish();requestAnimationFrame(f)})(t0);
-splash.addEventListener('click',finish);addEventListener('keydown',finish,{once:true});
+const END=1.85;let done=false,t0=performance.now();
+function finish(){if(done)return;done=true;html.classList.remove('splash-on');splash.remove();}
+function skip(){if(done)return;t0=performance.now()-1.3e3;} // по клику/клавише — сразу к финалу
+(function f(n){if(done)return;const t=(n-t0)/1000;render(Math.min(t,END));if(t>=END)return finish();requestAnimationFrame(f)})(t0);
+splash.addEventListener('click',skip);addEventListener('keydown',skip,{once:true});
+addEventListener('resize',()=>{W=innerWidth;H=innerHeight;});
 })();}
 
 /* ===== разделы: студенты / выпускники ===== */
