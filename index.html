@@ -9,7 +9,7 @@
 /* Стиль — как у ESC-журнала: чёрный фон, розовый логотип, простой гротеск заглавными,
    фото впритык без рамок, розовые метки, цветные блоки-анонсы. */
 :root{
-  --bk:#000; --wh:#fff; --pk:#FF1468; --pk2:#FF2070; --vi:#9381FF; --ye:#FFCC01; --gr:#B1FA63; --g1:#1A1A1A;
+  --bk:#14141B; --wh:#fff; --pk:#FF1468; --pk2:#FF2070; --vi:#9381FF; --ye:#FFCC01; --gr:#B1FA63; --g1:#1A1A1A;
   --font:"Helvetica Neue",Helvetica,Arial,sans-serif;
 }
 *{box-sizing:border-box}
@@ -73,7 +73,7 @@ button,input{font:inherit;color:inherit}
 .field-bar .hint{font-size:14px;text-transform:uppercase;pointer-events:none}
 
 /* ===== карточка-анкета: квадратное фото + подпись, как плитка журнала ===== */
-.card{position:absolute;left:0;top:0;display:flex;width:340px;height:132px;background:var(--cardbg,#1A1A1A);border:0;border-radius:0;padding:0;text-align:left;cursor:pointer;will-change:transform;--c:var(--gr)}
+.card{position:absolute;left:0;top:0;display:flex;width:340px;height:132px;background:var(--cardbg,#000);border:0;border-radius:0;padding:0;text-align:left;cursor:pointer;will-change:transform;--c:var(--gr)}
 .card .ph{position:relative;flex:none;width:132px;height:100%;overflow:hidden}
 .card .ph img{width:100%;height:100%;display:block;object-fit:cover}
 .card .ph::after{content:"";position:absolute;inset:0;background:var(--c);mix-blend-mode:overlay;opacity:0;transition:opacity .3s}
@@ -84,7 +84,7 @@ button,input{font:inherit;color:inherit}
 /* метка «зарегистрирован в приложении» */
 .rg{position:absolute;z-index:3;right:0;top:0;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:var(--gr);color:#000;font-size:14px;font-weight:700;line-height:1;pointer-events:none}
 .rg.no{background:#333;color:#888}
-.tile .rg{width:32px;height:32px;font-size:19px;box-shadow:0 0 0 2px #000}
+.tile .rg{width:32px;height:32px;font-size:19px;box-shadow:0 0 0 2px var(--bk)}
 .card .tx{padding:12px 14px;min-width:0;display:flex;flex-direction:column;gap:6px}
 .card .nm{font-weight:700;font-size:24px;line-height:26px;text-transform:uppercase;transition:color .3s}
 .card .cr{font-weight:700;font-size:12px;line-height:14px;text-transform:uppercase;transition:color .3s}
@@ -280,7 +280,7 @@ a.pph{display:block;color:inherit}
 /* заставка: лого «Побег», только при первом заходе */
 .splash{display:none}
 html.splash-on .splash{display:block;position:fixed;inset:0;z-index:1000;cursor:pointer}
-.splash .sp-bg{position:absolute;inset:0;background:#000}
+.splash .sp-bg{position:absolute;inset:0;background:var(--bk)}
 html.splash-on .top .logo-svg{visibility:hidden} /* лого из заставки само садится на это место */
 html.splash-on body{overflow:hidden}
 .splash svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
@@ -471,7 +471,7 @@ function build(){
   field.classList.toggle('calm',mobileMode);field.style.height='';
   field.querySelectorAll('.card').forEach(c=>c.remove());
   bodies=order.map((p,i)=>{
-    const size=mobileMode?'p':(i<6?'l':i<13?'m':'s');
+    const size=mobileMode?'p':(i<8?'l':i<15?'m':'s');
     const el=card(p,size);field.appendChild(el);
     const [w,h]=mobileMode?[170,64]:SIZES[size];
     if(mobileMode){ // своё неторопливое покачивание у каждой анкеты
@@ -490,14 +490,18 @@ function layout(){
   if(mobileMode)return layoutCalm();
   const W=field.clientWidth,H=field.clientHeight;
   if(!W||!H)return;
-  const n=bodies.length,cols=mobileMode?2:5,rows=Math.ceil(n/cols);
+  const n=bodies.length,cols=n>=16&&W>=1100?5:4,rows=Math.ceil(n/cols);
   const cw=(W-40)/cols,ch=(H-88)/rows;
   const cells=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)cells.push([c,r]);
   cells.sort(()=>Math.random()-.5);
+  // у каждой анкеты своя клетка-«дом»: она плавает туда-сюда вокруг неё, поэтому больших пустот не бывает
   bodies.forEach((b,i)=>{
     const [c,r]=cells[i];
-    b.x=Math.min(W-b.w-20,Math.max(20,20+c*cw+cw/2-b.w/2+(Math.random()-.5)*cw*.6));
-    b.y=Math.min(H-b.h-64,Math.max(24,24+r*ch+ch/2-b.h/2+(Math.random()-.5)*ch*.6));
+    b.hx=20+c*cw+cw/2-b.w/2;b.hy=24+r*ch+ch/2-b.h/2;
+    b.ax=cw*(.22+Math.random()*.1);b.ay=ch*(.2+Math.random()*.1);
+    b.wx=2*Math.PI/(38+Math.random()*22);b.wy=2*Math.PI/(30+Math.random()*20);
+    b.px=Math.random()*6.28;b.py=Math.random()*6.28;b.t=0;
+    place(b,W,H);
   });
 }
 // телефон: две колонки со сдвигом «шахматкой» и лёгким разбросом, без наложений и без полёта
@@ -513,6 +517,10 @@ function layoutCalm(){
   });
   field.style.height=(26+Math.ceil(bodies.length/2)*rowH+rowH/2+64)+'px';
 }
+function place(b,W,H){
+  b.x=Math.min(W-b.w-20,Math.max(20,b.hx+b.ax*Math.sin(b.wx*b.t+b.px)));
+  b.y=Math.min(H-b.h-64,Math.max(24,b.hy+b.ay*Math.sin(b.wy*b.t+b.py)));
+}
 let held=false,last=performance.now(),cur=null;
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
  // зазор, который анкеты стараются держать между собой
@@ -521,15 +529,7 @@ function tick(now){
   const W=field.clientWidth,H=field.clientHeight;
   if(mobileMode){requestAnimationFrame(tick);return;} // на телефоне всё делает CSS
   if(W&&H&&!held&&!reduce){
-    bodies.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;});
-    // отталкиваемся от краёв поля
-    bodies.forEach(b=>{
-      const L=20,T=24,R=W-b.w-20,B=H-b.h-64;
-      if(b.x<L){b.x=L;b.vx=Math.abs(b.vx);} if(b.x>R){b.x=R;b.vx=-Math.abs(b.vx);}
-      if(b.y<T){b.y=T;b.vy=Math.abs(b.vy);} if(b.y>B){b.y=B;b.vy=-Math.abs(b.vy);}
-      // держим скорость спокойной и постоянной
-      const sp=Math.hypot(b.vx,b.vy)||1;b.vx*=b.v/sp;b.vy*=b.v/sp;
-    });
+    bodies.forEach(b=>{if(b.hx===undefined)return;b.t+=dt;place(b,W,H);});
   }
   bodies.forEach(b=>{b.el.style.transform=`translate(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px)`;});
   requestAnimationFrame(tick);

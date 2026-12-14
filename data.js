@@ -53,6 +53,9 @@ window.A = [
  {n:'Ульяна К.', y:2024, d:'Интерьер', g:'friend', s:'Ищу компанию на архитектурные выставки', ab:'Работаю в мебельной компании.', can:'визуализация', want:'урбанистику', reg:true}
 ];
 window.A.forEach((p,i)=>{p.id='a'+i;p.alum=true;});
+/* фото для всех (временно, с повторами), пока нет настоящих */
+(function(){const IMG=['1_1','ame_1','ameli_1','ig_1','img_2304','img_7630','img_polina','martin_2','masha_1','nast_1'].map(f=>'img/'+f+'.jpg');
+ let k=0;[...window.S,...window.A].forEach(p=>{if(!p.photo){p.photo=IMG[k%IMG.length];k++;}});})();
 
 /* ===== личные страницы esc+ =====
    Ключ — номер студента в списке S (с нуля). acc — цвет темы.
