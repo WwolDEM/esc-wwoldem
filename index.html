@@ -364,6 +364,20 @@ html.splash-on body{overflow:hidden}
 .hline::after{content:"лучший · " attr(data-h);position:absolute;right:20px;top:-22px;font-size:13px;text-transform:uppercase;color:var(--pk)}
 .harrow{position:absolute;left:0;top:56px;z-index:17;background:var(--pk);font-weight:700;font-size:15px;padding:6px 8px 5px;opacity:0;pointer-events:none}
 .harrow.on{opacity:1}
+/* привет */
+.field[data-mode=hi] .tray::before{content:"Привет:"}
+.hi{position:absolute;left:50%;top:calc(50% + 22px);transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(var(--cols),var(--cell));gap:var(--gap)}
+.hole{position:relative;width:var(--cell);height:var(--cell);background:#000;overflow:hidden}
+.hole::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:#2a2a33}
+.peek{position:absolute;inset:0;padding:0;border:0;background:none;cursor:pointer;transform:translateY(105%);transition:transform .16s ease-out;touch-action:manipulation;--c:var(--pk)}
+.hole.up .peek{transform:none}
+.peek .ph{position:absolute;inset:0;overflow:hidden;display:block}
+.peek img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.peek .ini{font-size:calc(var(--cell)*.28)}
+.peek .stk{left:6px;top:6px;transform:rotate(-8deg);font-size:13px;padding:4px 6px 3px}
+.hi-pop{position:absolute;left:50%;top:40%;z-index:3;font-weight:700;font-size:26px;color:var(--pk);pointer-events:none;text-align:center;white-space:nowrap;animation:pop .8s ease-out forwards}
+.hi-pop span{display:block;font-size:12px;color:var(--wh);text-transform:uppercase;font-weight:400}
+.hi-go{position:absolute;left:50%;top:calc(50% + 22px);transform:translate(-50%,-50%);z-index:20;border:0;cursor:pointer;height:64px;padding:0 34px;font-size:20px}
 /* компания */
 .slot{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(3,var(--cell));gap:12px;justify-items:center}
 .reel{width:var(--cell);height:calc(var(--cell)*3);overflow:hidden;position:relative;background:#000}
@@ -385,6 +399,7 @@ html.splash-on body{overflow:hidden}
   .res{padding:18px 16px 20px}.rs{font-size:22px;line-height:24px}
   .rph{width:52px;height:52px}.rtx b{font-size:15px;line-height:17px}
   .slot{gap:8px;top:54%}
+  .hi,.hi-go{top:calc(50% + 24px)}.peek .stk{font-size:11px}
   .tray{left:16px;right:16px;bottom:46px;transform:none;max-width:none}.tray button{width:34px;height:34px}
 }
 </style>
@@ -572,7 +587,7 @@ const {Engine,Bodies,Body,Composite,Constraint}=Matter;
 let avs=[],mobileMode=null,held=false,cur=null,FW=0,FH=0,AVS=100;
 let mode=null,G=null;
 const pointer={x:-1e4,y:-1e4,on:false};
-const TOP=()=>mobileMode?96:64, FLOOR=()=>FH-(mobileMode?(mode==='flee'?92:54):60);
+const TOP=()=>mobileMode?96:64, FLOOR=()=>FH-(mobileMode?(mode==='flee'||mode==='hi'?92:54):60);
 const best=k=>+(localStorage.getItem('esc-best-'+k)||0);
 const setBest=(k,v)=>{if(v>best(k)){localStorage.setItem('esc-best-'+k,v);return true;}return false;};
 const fmt=x=>x.toFixed(1).replace('.',',');
@@ -596,7 +611,7 @@ function build(){
     const a={el,p,s,x:0,y:0,r:0,vx:0,vy:0,out:false};el._a=a;return a;
   });
   scatter();
-  if(mode)startGame(mode);
+  if(mode)startGame(available().includes(mode)?mode:randomGame());
 }
 function scatter(){ // раскладываем по полю сеткой со случайным сдвигом
   FW=field.clientWidth;FH=field.clientHeight;if(!FW||!FH)return;
@@ -629,7 +644,8 @@ const tray=document.createElement('div');tray.className='tray';field.appendChild
 const GAMES={
   flee:{name:'Побег',how:'Лови аватарки, пока они убегают от курсора. 20 секунд',howM:'Лови аватарки пальцем. 20 секунд'},
   pile:{name:'Куча',how:'Хватай аватарку и подбрось как можно выше. Три броска',howM:'Хватай и подбрасывай выше. Три броска'},
-  slot:{name:'Компания',how:'Три попытки. Собери троих с одного направления — джекпот',howM:'Три попытки. Трое с одного направления — джекпот'}
+  slot:{name:'Компания',how:'Три попытки. Собери троих с одного направления — джекпот',howM:'Три попытки. Трое с одного направления — джекпот'},
+  hi:{name:'Привет',how:'Лови тех, кто выглянул из окошка, пока не спрятались. С esc+ — три очка. 25 секунд',howM:'Лови тех, кто выглянул. esc+ — три очка'}
 };
 function renderBar(stats){
   const g=GAMES[mode];
@@ -638,7 +654,9 @@ function renderBar(stats){
 }
 const setStats=s=>{const el=bar.querySelector('.st');if(el)el.innerHTML=s;};
 bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g==='next')startGame(randomGame());});
-function randomGame(){const list=Object.keys(GAMES).filter(k=>k!==mode);return list[Math.floor(Math.random()*list.length)];}
+// на телефоне «Побега» нет: ловить убегающих пальцем неудобно
+const available=()=>Object.keys(GAMES).filter(k=>!(isMobile()&&k==='flee'));
+function randomGame(){const list=available().filter(k=>k!==mode);return list[Math.floor(Math.random()*list.length)];}
 function person(p,extra){const [f,...r]=p.n.split(' ');return `<button class="rp" data-id="${p.id}"><span class="rph">${photo(p)}</span><span class="rtx"><b><span>${esc(f)}</span><span>${esc(r.join(' '))}</span></b><i>${esc(p.d)}${extra?' · '+extra:''}</i></span></button>`;}
 function showResult({title,score,people,label,rec}){
   res.innerHTML=`<div class="rh"><div class="rt">${title}</div><div class="rs">${score}${rec?'<span class="new">Новый рекорд</span>':''}</div></div>
@@ -656,7 +674,7 @@ function startGame(name){
   avs.forEach(a=>{a.out=false;a.el.classList.remove('caught','win');a.el.style.display='';});
   mode=name;field.dataset.mode=name;tray.innerHTML='';
   renderBar();
-  G=name==='flee'?fleeGame():name==='pile'?pileGame():slotGame();
+  G=name==='flee'?fleeGame():name==='pile'?pileGame():name==='hi'?hiGame():slotGame();
 }
 
 /* ---------- Побег: лови убегающих ---------- */
@@ -772,6 +790,47 @@ function slotGame(){
   return {spin,stop(){box.remove();avs.forEach(a=>a.el.style.display='');}};
 }
 
+/* ---------- Привет: лови тех, кто выглянул из окошка ---------- */
+function hiGame(){
+  avs.forEach(a=>a.el.style.display='none');
+  const cols=mobileMode?3:5,rows=mobileMode?4:3,gap=mobileMode?10:14;
+  const cell=Math.floor(Math.min((FW-32-gap*(cols-1))/cols,(FLOOR()-TOP()-24-gap*(rows-1))/rows,mobileMode?112:150));
+  const box=document.createElement('div');box.className='hi';field.appendChild(box);
+  box.style.setProperty('--cell',cell+'px');box.style.setProperty('--gap',gap+'px');box.style.setProperty('--cols',cols);
+  const holes=[...Array(cols*rows)].map(()=>{const h=document.createElement('div');h.className='hole';
+    const b=document.createElement('button');b.className='peek';h.appendChild(b);box.appendChild(h);return {h,b,p:null,t:0};});
+  const go=document.createElement('button');go.className='btn hi-go';go.textContent='Старт';field.appendChild(go);
+  const LEN=25;let t=0,spawnT=0,started=false,done=false,score=0,met=[];
+  const stats=()=>setStats(`Очки <b>${score}</b> · <b>0:${String(Math.max(0,Math.ceil(LEN-t))).padStart(2,'0')}</b><span class="rec"> · рекорд ${best('hi')}</span>`);
+  stats();
+  go.onclick=()=>{started=true;go.remove();};
+  function hide(o){o.p=null;o.h.classList.remove('up');}
+  function spawn(){
+    const free=holes.filter(o=>!o.p);if(!free.length)return;
+    const o=free[Math.floor(Math.random()*free.length)],p=order[Math.floor(Math.random()*order.length)];
+    o.p=p;o.t=Math.max(.6,1.25-t*.025);              // чем дальше, тем быстрее прячутся
+    o.b.style.setProperty('--c',col(p.g));
+    o.b.innerHTML=`<span class="ph">${photo(p)}</span>${p.plus?'<span class="stk">esc+</span>':''}`;
+    o.h.classList.add('up');
+  }
+  holes.forEach(o=>o.b.addEventListener('pointerdown',e=>{
+    if(!started||done||!o.p)return;e.preventDefault();
+    const p=o.p,pts=p.plus?3:1;score+=pts;hide(o);stats();
+    const pop=document.createElement('div');pop.className='hi-pop';pop.innerHTML=`+${pts}<span>Привет, ${esc(p.n.split(' ')[1]||p.n)}!</span>`;o.h.appendChild(pop);setTimeout(()=>pop.remove(),800);
+    if(!met.includes(p)){met.push(p);const tb=document.createElement('button');tb.innerHTML=photo(p);tb.title=p.n+' · '+p.d;tb.onclick=ev=>{ev.stopPropagation();openP(p.id);};tray.appendChild(tb);}
+  }));
+  return {
+    step(dt){if(!started||done)return;
+      t+=dt;if(Math.ceil(LEN-t)!==Math.ceil(LEN-t+dt))stats();
+      holes.forEach(o=>{if(o.p){o.t-=dt;if(o.t<=0)hide(o);}});
+      spawnT-=dt;if(spawnT<=0){spawn();if(t>8&&Math.random()<.35)spawn();spawnT=Math.max(.32,.75-t*.018);}
+      if(t>=LEN){done=true;holes.forEach(hide);const rec=setBest('hi',score);stats();
+        setTimeout(()=>showResult({title:'Время вышло',score:`Очки: ${score}`,rec,label:met.length?'Ты поздоровался(ась) с:':'',people:met.slice(-3).reverse()}),300);}
+    },
+    stop(){box.remove();go.remove();avs.forEach(a=>a.el.style.display='');}
+  };
+}
+
 /* ---------- кадр ---------- */
 let lastT=performance.now();
 function tick(now){
@@ -802,7 +861,7 @@ field.addEventListener('pointerout',e=>{const el=e.target.closest('.av');if(el&&
 const hold=v=>{held=v||cur!==null;};
 
 build();
-startGame(Object.keys(GAMES)[Math.floor(Math.random()*3)]);
+{const list=available();startGame(list[Math.floor(Math.random()*list.length)]);}
 requestAnimationFrame(tick);
 
 /* ===== рубрики: четыре блока, порядок как шахматка ===== */
