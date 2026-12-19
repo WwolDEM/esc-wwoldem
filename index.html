@@ -85,15 +85,19 @@ button,input{font:inherit;color:inherit}
 .rg{position:absolute;z-index:3;right:0;top:0;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:var(--gr);color:#000;font-size:14px;font-weight:700;line-height:1;pointer-events:none}
 .rg.no{background:#333;color:#888}
 .tile .rg{width:32px;height:32px;font-size:19px;box-shadow:0 0 0 2px var(--bk)}
-.card .tx{padding:12px 14px;min-width:0;display:flex;flex-direction:column;gap:6px}
-.card .nm{font-weight:700;font-size:24px;line-height:26px;text-transform:uppercase;transition:color .3s}
+.card .tx{padding:12px 14px;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.card .nm span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .tx{padding-right:28px}
+.card .dr{font-size:12px;line-height:14px;text-transform:uppercase;color:#a6a6ad;transition:color .3s}
+.card:hover .dr,.card:focus-visible .dr{color:var(--c)}
+.card .nm{font-weight:700;font-size:22px;line-height:24px;text-transform:uppercase;transition:color .3s}
 .card .cr{font-weight:700;font-size:12px;line-height:14px;text-transform:uppercase;transition:color .3s}
 .card .ln{font-size:15px;line-height:18px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:auto}
 .card:hover .ph::after,.card:focus-visible .ph::after{opacity:1}
 .card:hover .nm,.card:hover .cr,.card:focus-visible .nm,.card:focus-visible .cr{color:var(--c)}
 .card:focus-visible{outline:2px solid var(--c);outline-offset:0}
-.card.m{width:270px;height:100px}.card.m .ph{width:100px}.card.m .ln{display:none}.card.m .nm{font-size:20px;line-height:22px}.card.m .ini{font-size:34px}
-.card.s{width:200px;height:72px}.card.s .ph{width:72px}.card.s .ln,.card.s .cr{display:none}.card.s .tx{justify-content:center;padding:8px 12px}.card.s .nm{font-size:17px;line-height:19px}.card.s .ini{font-size:26px}
+.card.m{width:270px;height:100px}.card.m .ph{width:100px}.card.m .ln{display:none}.card.m .nm{font-size:18px;line-height:20px}.card.m .ini{font-size:34px}
+.card.s{width:200px;height:72px}.card.s .ph{width:72px}.card.s .ln,.card.s .cr{display:none}.card.s .tx{justify-content:center;padding:8px 12px;gap:5px}.card.s .nm{font-size:14px;line-height:16px}.card.s .dr{font-size:10px;line-height:12px}.card.s .ini{font-size:26px}
 .card.m .stk{font-size:18px;padding:7px 10px 6px}.card.s .stk{font-size:15px;padding:6px 8px 5px;top:-12px}
 .field .card.s{z-index:1}.field .card.m{z-index:2}.field .card.l{z-index:3}
 .field .card:hover,.field .card:focus-visible{z-index:10}
@@ -268,10 +272,11 @@ a.pph{display:block;color:inherit}
   .field.calm{height:auto;min-height:0;max-height:none}
   .card.p{height:64px}.card.p .ph{width:64px}.card.p .ln{display:none}
   .card.p .tx{padding:7px 9px;gap:3px;justify-content:center;min-width:0}
-  .card.p .nm{font-size:14px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card.p .nm{font-size:13px;line-height:15px}
+  .card.p .dr{font-size:10px;line-height:12px}
   .card.p .cr{font-size:10px;line-height:12px}.card.p .ini{font-size:22px}
   .card.p .stk{font-size:12px;padding:4px 6px 3px;left:-6px;top:-9px}
-  .card.p .rg{width:18px;height:18px;font-size:12px}
+  .card.p .rg{width:18px;height:18px;font-size:12px;top:auto;bottom:0}
   .tile .rg{width:26px;height:26px;font-size:16px}
   .field.calm .card{will-change:auto;animation:bob var(--d,7s) ease-in-out var(--dl,0s) infinite alternate}
 }
@@ -382,7 +387,7 @@ function card(p,size){
   b.className='card '+(size||'l');
   b.style.setProperty('--c',col(p.g));
   b.setAttribute('aria-label',`${p.n}, ${p.alum?'выпуск '+p.y:p.c+' курс'}, ${p.d}. ${p.s}${p.plus?'. Есть креативный профиль':''}${p.reg?'. Зарегистрирован в приложении':''}`);
-  b.innerHTML=`${p.plus?'<span class="stk">esc+</span>':''}${rgMark(p)}<div class="ph">${photo(p)}</div><div class="tx"><div class="nm">${esc(p.n)}</div><div class="cr">${meta(p)}</div><div class="ln">${esc(p.s)}</div></div>`;
+  b.innerHTML=`${p.plus?'<span class="stk">esc+</span>':''}${rgMark(p)}<div class="ph">${photo(p)}</div><div class="tx"><div class="nm">${p.n.split(' ').map(w=>`<span>${esc(w)}</span>`).join('')}</div><div class="dr">${esc(p.d)}</div></div>`;
   b.addEventListener('click',()=>openP(p.id));
   return b;
 }
