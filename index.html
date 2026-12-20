@@ -644,32 +644,36 @@ const bar=document.createElement('div');bar.className='gbar';field.appendChild(b
 const res=document.createElement('div');res.className='res';field.appendChild(res);
 const tray=document.createElement('div');tray.className='tray';field.appendChild(tray);
 const GAMES={
-  flee:{name:'Побег',how:'Лови аватарки, пока они убегают от курсора. 20 секунд',howM:'Лови аватарки пальцем. 20 секунд'},
-  pile:{name:'Куча',how:'Хватай аватарку и подбрось как можно выше. Три броска',howM:'Хватай и подбрасывай выше. Три броска'},
+  flee:{name:'Поймай взгляд',how:'Лови аватарки, пока они убегают от курсора. 20 секунд',howM:'Лови аватарки пальцем. 20 секунд'},
+  pile:{name:'Кто здесь?',how:'Хватай аватарку и подбрось как можно выше. Три броска',howM:'Хватай и подбрасывай выше. Три броска'},
   slot:{name:'Компания',how:'Три попытки. Собери троих с одного направления — джекпот',howM:'Три попытки. Трое с одного направления — джекпот'},
   hi:{name:'Привет',how:'Лови тех, кто выглянул из окошка, пока не спрятались. С esc+ — три очка. 25 секунд',howM:'Лови тех, кто выглянул. esc+ — три очка'}
 };
+// кнопка «к другому взаимодействию»: подписана его названием; если другого нет (телефон) — не показываем
+function nextBtn(attr){const o=randomGame();return o?`<button ${attr}="next">${GAMES[o].name} →</button>`:'';}
 function renderBar(stats){
   const g=GAMES[mode];
   bar.innerHTML=`<span class="gt"><b>${g.name}</b><span class="how">${mobileMode?g.howM:g.how}</span></span>
-   <span class="gb"><span class="st">${stats||''}</span><button data-g="next">Другая игра ↻</button></span>`;
+   <span class="gb"><span class="st">${stats||''}</span>${nextBtn('data-g')}</span>`;
 }
 const setStats=s=>{const el=bar.querySelector('.st');if(el)el.innerHTML=s;};
-bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g==='next')startGame(randomGame());});
-// на телефоне «Побега» нет: ловить убегающих пальцем неудобно
-const available=()=>Object.keys(GAMES).filter(k=>!(isMobile()&&k==='flee'));
+bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g==='next'&&randomGame())startGame(randomGame());});
+// на главной два взаимодействия: «Поймай взгляд» (бывш. Побег) и «Кто здесь?» (бывш. Куча).
+// «Компания» и «Привет» выключены (код оставлен). На телефоне «Поймай взгляд» нет: ловить пальцем неудобно.
+const ON=['flee','pile'];
+const available=()=>ON.filter(k=>!(isMobile()&&k==='flee'));
 function randomGame(){const list=available().filter(k=>k!==mode);return list[Math.floor(Math.random()*list.length)];}
 function person(p,extra){const [f,...r]=p.n.split(' ');return `<button class="rp" data-id="${p.id}"><span class="rph">${photo(p)}</span><span class="rtx"><b><span>${esc(f)}</span><span>${esc(r.join(' '))}</span></b><i>${esc(p.d)}${extra?' · '+extra:''}</i></span></button>`;}
 function showResult({title,score,people,label,rec}){
   res.innerHTML=`<div class="rh"><div class="rt">${title}</div><div class="rs">${score}${rec?'<span class="new">Новый рекорд</span>':''}</div></div>
    ${people.length?`<div class="rl">${label}</div><div class="rps">${people.map(x=>person(x.p||x,x.extra)).join('')}</div>`:''}
-   <div class="rb"><button class="btn" data-r="again">Ещё раз</button><button class="more" data-r="next">Другая игра ↻</button></div>`;
+   <div class="rb"><button class="btn" data-r="again">Ещё раз</button>${nextBtn('class="more" data-r',1)}</div>`;
   res.classList.add('on');hideTip();
 }
 res.addEventListener('click',e=>{const b=e.target.closest('[data-id],[data-r]');if(!b)return;
   if(b.dataset.id!==undefined){openP(/^a/.test(b.dataset.id)?b.dataset.id:+b.dataset.id);return;}
   if(b.dataset.r==='again')startGame(mode);
-  if(b.dataset.r==='next')startGame(randomGame());});
+  if(b.dataset.r==='next'&&randomGame())startGame(randomGame());});
 
 function startGame(name){
   if(G&&G.stop)G.stop();G=null;res.classList.remove('on');hideTip();
