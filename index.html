@@ -26,7 +26,7 @@ button,input{font:inherit;color:inherit}
 /* ===== шапка ===== */
 .top{position:sticky;top:0;z-index:30;background:var(--bk);height:80px;display:flex;align-items:center;padding:0 20px}
 .top .logo-svg{width:125px;height:50px}
-.about-line{margin:0 0 0 32px;max-width:540px;font-size:14px;line-height:18px;color:#bdbdbd}
+.about-line{margin:0 0 0 32px;max-width:540px;font-size:15px;line-height:18px;color:#a6a6ad}
 .lead-top{display:none}
 .menu{margin-left:auto;display:flex;gap:42px;font-size:17px;text-transform:uppercase;letter-spacing:-.32px}
 .menu a{text-decoration:none;transition:color .3s}
@@ -332,7 +332,7 @@ html.splash-on body{overflow:hidden}
 .rname:hover b{color:var(--pk)}
 .reel{cursor:pointer}
 /* строка игры */
-.gbar{position:absolute;left:20px;right:20px;top:14px;z-index:18;display:flex;justify-content:space-between;align-items:baseline;gap:20px;pointer-events:none}
+.gbar{display:none!important;position:absolute;left:20px;right:20px;top:14px;z-index:18;display:flex;justify-content:space-between;align-items:baseline;gap:20px;pointer-events:none}
 .gbar>*{pointer-events:auto}
 .gt{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
 .gt b{font-size:17px;text-transform:uppercase;color:var(--pk)}
@@ -342,6 +342,23 @@ html.splash-on body{overflow:hidden}
 .gb .st b{color:var(--wh);font-weight:700}
 .gb button{white-space:nowrap;border:0;background:none;padding:0;cursor:pointer;font-size:14px;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px;transition:color .3s}
 .gb button:hover{color:var(--pk)}
+/* виджет с названием взаимодействия: под лого, той же ширины; не кнопка, а «статус» */
+.mw{position:absolute;left:20px;top:14px;z-index:18;width:125px;display:flex;align-items:center;gap:7px;cursor:help;outline:none}
+.mw .dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--pk);animation:mwdot 1.6s ease-in-out infinite}
+@keyframes mwdot{50%{opacity:.25}}
+.mw .nm{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:15px;line-height:18px;font-weight:700;text-transform:uppercase;color:var(--pk);letter-spacing:.02em}
+.mw .msg{position:absolute;left:calc(100% + 8px);top:-8px;width:300px;padding:6px 10px 8px;background:var(--bk);font-size:14px;line-height:18px;color:#d8d8de;opacity:0;transform:translateX(-6px);pointer-events:none;transition:opacity .25s,transform .25s}
+.mw .msg b{display:none;font-size:12px;line-height:14px;text-transform:uppercase;color:var(--pk);margin-bottom:5px;letter-spacing:.02em}
+.mw.cut .msg b{display:block}
+.mw:hover .msg,.mw:focus-visible .msg,.mw.on .msg{opacity:1;transform:none}
+/* кольцо текста вокруг курсора («Кто здесь?», наведение на фото) */
+.ring{position:absolute;left:0;top:0;z-index:15;width:150px;height:150px;margin:-75px 0 0 -75px;pointer-events:none;opacity:0;transition:opacity .2s}
+.ring.on{opacity:1}
+.ring svg{width:100%;height:100%;overflow:visible;animation:ringspin 9s linear infinite}
+.ring text{font:700 11px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;fill:var(--pk)}
+@keyframes ringspin{to{transform:rotate(360deg)}}
+@media (max-width:820px){.mw{left:16px;top:12px;width:150px}.mw .nm{font-size:13px;line-height:16px}
+  .mw .msg{left:0;top:22px;width:min(300px,calc(100vw - 32px));font-size:13px;line-height:17px;padding:4px 0 8px}}
 /* результат */
 .res{position:absolute;left:50%;top:50%;z-index:25;width:min(560px,calc(100% - 32px));transform:translate(-50%,-46%);background:#000;padding:22px 22px 24px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 .res.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
@@ -415,7 +432,7 @@ try{var n=performance.getEntriesByType('navigation')[0];if((!sessionStorage.getI
 
 <header class="top">
   <a href="./" aria-label="esc — на главную"><svg class="logo-svg"><use href="#logo"/></svg></a>
-  <p class="about-line">Студенты и выпускники B&amp;D находят друг друга: дружба, проекты, менторство, события. Нажми на анкету, чтобы познакомиться.</p>
+  <p class="about-line">выход из рутины<br>вход в комьюнити B&amp;D<br>поиск своих</p>
   <nav class="menu" aria-label="Разделы">
     <a href="students.html">Студенты</a>
     <a href="students.html?type=alumni">Выпускники</a>
@@ -435,7 +452,7 @@ try{var n=performance.getEntriesByType('navigation')[0];if((!sessionStorage.getI
 </div>
 
 <main>
-  <p class="lead-top">Студенты и выпускники B&amp;D находят друг друга: дружба, проекты, менторство, события. Нажми на анкету, чтобы познакомиться.</p>
+  <p class="lead-top">выход из рутины<br>вход в комьюнити B&amp;D<br>поиск своих</p>
   <div class="tools" hidden>
     <div class="rows" id="rows"></div>
     <div class="tools-foot"><button class="more reset" id="reset" hidden>Сбросить</button></div>
@@ -630,7 +647,7 @@ const tip=document.createElement('div');tip.className='tip';field.appendChild(ti
 let tipA=null;
 function showTip(a){tipA=a;const [f,...rest]=a.p.n.split(' ');
   tip.style.setProperty('--c',col(a.p.g));
-  const hint=mode==='flee'?(a.out?'Клик — анкета':'Клик — поймать'):mode==='pile'?'Клик — анкета · тяни — бросок':'Клик — анкета';
+  const hint=mode==='flee'?(a.out?'Клик — анкета':'Клик — поймать'):mode==='pile'?'Клик — анкета · тяни — подбрось':'Клик — анкета';
   tip.innerHTML=`<b><span>${esc(f)}</span><span>${esc(rest.join(' '))}</span></b><i>${esc(a.p.d)}</i><u>${hint}</u>`;
   tip.classList.add('on');placeTip();}
 function hideTip(){tipA=null;tip.classList.remove('on');}
@@ -644,13 +661,24 @@ const bar=document.createElement('div');bar.className='gbar';field.appendChild(b
 const res=document.createElement('div');res.className='res';field.appendChild(res);
 const tray=document.createElement('div');tray.className='tray';field.appendChild(tray);
 const GAMES={
-  flee:{name:'Поймай взгляд',how:'Лови аватарки, пока они убегают от курсора. 20 секунд',howM:'Лови аватарки пальцем. 20 секунд'},
-  pile:{name:'Кто здесь?',how:'Хватай аватарку и подбрось как можно выше. Три броска',howM:'Хватай и подбрасывай выше. Три броска'},
+  flee:{name:'Поймай взгляд',msg:'Боясь отказа, мы становимся слишком чувствительными к чужим реакциям и сами уходим в тень.',how:'Лови аватарки, пока они убегают от курсора. 20 секунд',howM:'Лови аватарки пальцем. 20 секунд'},
+  pile:{name:'Кто здесь?',msg:'Алгоритм сделал рандомный выбор, следующий шаг за тобой.',ring:'все встречи не случайны · все встречи не случайны · ',how:'Хватай аватарку и подбрось как можно выше. Три броска',howM:'Хватай и подбрасывай выше. Три броска'},
   slot:{name:'Компания',how:'Три попытки. Собери троих с одного направления — джекпот',howM:'Три попытки. Трое с одного направления — джекпот'},
   hi:{name:'Привет',how:'Лови тех, кто выглянул из окошка, пока не спрятались. С esc+ — три очка. 25 секунд',howM:'Лови тех, кто выглянул. esc+ — три очка'}
 };
 // кнопка «к другому взаимодействию»: подписана его названием; если другого нет (телефон) — не показываем
 function nextBtn(attr){const o=randomGame();return o?`<button ${attr}="next">${GAMES[o].name} →</button>`:'';}
+const mw=document.createElement('div');mw.className='mw';mw.tabIndex=0;field.appendChild(mw);
+mw.addEventListener('click',e=>{e.stopPropagation();mw.classList.toggle('on');});
+document.addEventListener('click',e=>{if(!mw.contains(e.target))mw.classList.remove('on');});
+mw.addEventListener('pointerdown',e=>e.stopPropagation());
+const ring=document.createElement('div');ring.className='ring';field.appendChild(ring);
+function renderWidget(){const g=GAMES[mode];
+  mw.innerHTML=`<span class="dot"></span><span class="nm">${g.name}</span><div class="msg"><b>${g.name}</b>${g.msg||''}</div>`;
+  mw.setAttribute('aria-label',g.name+'. '+(g.msg||''));
+  const nm=mw.querySelector('.nm');mw.classList.toggle('cut',nm.scrollWidth>nm.clientWidth+1); // название не влезло — в подсказке пишем его целиком
+  ring.innerHTML=g.ring?`<svg viewBox="-75 -75 150 150"><defs><path id="ringp" d="M0,-58a58,58 0 1,1 0,116a58,58 0 1,1 0,-116"/></defs><text><textPath href="#ringp" textLength="356">${g.ring}</textPath></text></svg>`:'';
+  ring.classList.remove('on');}
 function renderBar(stats){
   const g=GAMES[mode];
   bar.innerHTML=`<span class="gt"><b>${g.name}</b><span class="how">${mobileMode?g.howM:g.how}</span></span>
@@ -679,7 +707,7 @@ function startGame(name){
   if(G&&G.stop)G.stop();G=null;res.classList.remove('on');hideTip();
   avs.forEach(a=>{a.out=false;a.el.classList.remove('caught','win');a.el.style.display='';});
   mode=name;field.dataset.mode=name;tray.innerHTML='';
-  renderBar();
+  renderBar();renderWidget();
   G=name==='flee'?fleeGame():name==='pile'?pileGame():name==='hi'?hiGame():slotGame();
 }
 
@@ -687,18 +715,15 @@ function startGame(name){
 function fleeGame(){
   scatter();
   avs.forEach(a=>{const ang=Math.random()*6.28;a.vx=Math.cos(ang)*30;a.vy=Math.sin(ang)*30;});
-  const LEN=20;let t=0,started=false,done=false,caught=[];
-  const stats=()=>setStats(`Поймано <b>${caught.length}</b> · <b>0:${String(Math.max(0,Math.ceil(LEN-t))).padStart(2,'0')}</b><span class="rec"> · рекорд ${best('flee')}</span>`);
-  stats();
-  function end(){done=true;const rec=setBest('flee',caught.length);stats();
-    showResult({title:'Время вышло',score:`Поймано: ${caught.length}`,rec,label:caught.length?'Твои новые знакомые:':'',people:caught.slice(-4).reverse()});}
+  let caught=0,back=0;
+  function release(){avs.forEach(a=>{a.out=false;a.el.classList.remove('caught');a.el.style.display='';});caught=0;back=0;scatter();}
   return {
     step(dt){
-      if(started&&!done){t+=dt;if(Math.ceil(LEN-t)!==Math.ceil(LEN-t+dt))stats();if(t>=LEN||caught.length===avs.length)end();}
-      const R=mobileMode?120:200,boost=1+caught.length*.08;
+      if(back&&performance.now()>back)release();                     // всех поймали — через пару секунд все снова в поле
+      const R=mobileMode?120:200,boost=1+caught*.08;
       avs.forEach(a=>{if(a.out)return;
         const cx=a.x+a.s/2,cy=a.y+a.s/2,dx=cx-pointer.x,dy=cy-pointer.y,d=Math.hypot(dx,dy)||1;
-        if(!done&&pointer.on&&d<R){const f=(1-d/R)*2800*boost;a.vx+=dx/d*f*dt;a.vy+=dy/d*f*dt;}
+        if(pointer.on&&d<R){const f=(1-d/R)*2800*boost;a.vx+=dx/d*f*dt;a.vy+=dy/d*f*dt;}
         a.vx+=(Math.random()-.5)*80*dt;a.vy+=(Math.random()-.5)*80*dt;
         a.vx*=Math.pow(.4,dt);a.vy*=Math.pow(.4,dt);
         const sp=Math.hypot(a.vx,a.vy),max=(mobileMode?300:420)*boost;if(sp>max){a.vx*=max/sp;a.vy*=max/sp;}
@@ -709,11 +734,12 @@ function fleeGame(){
         a.r+=(a.vx*.03-a.r)*Math.min(1,dt*6);
       });
     },
-    start(){started=true;},
-    hit(a){if(done||a.out)return;started=true;a.out=true;caught.push(a.p);a.el.classList.add('caught');hideTip();
-      const tb=document.createElement('button');tb.innerHTML=photo(a.p);tb.title=a.p.n+' · '+a.p.d;tb.setAttribute('aria-label',a.p.n);tb.onclick=e=>{e.stopPropagation();openP(a.p.id);};tray.appendChild(tb);
-      const pop=document.createElement('div');pop.className='pop';pop.textContent='+1';pop.style.transform=`translate(${a.x+a.s/2}px,${a.y}px)`;field.appendChild(pop);setTimeout(()=>pop.remove(),700);
-      setTimeout(()=>{if(a.out)a.el.style.display='none';},350);stats();},
+    start(){},
+    hit(a){if(a.out)return;a.out=true;caught++;a.el.classList.add('caught');hideTip();
+      if(!tray.querySelector(`[data-id="${a.p.id}"]`)){   // в полоске «Пойманы» каждый по одному разу
+        const tb=document.createElement('button');tb.dataset.id=a.p.id;tb.innerHTML=photo(a.p);tb.title=a.p.n+' · '+a.p.d;tb.setAttribute('aria-label',a.p.n);tb.onclick=e=>{e.stopPropagation();openP(a.p.id);};tray.appendChild(tb);}
+      setTimeout(()=>{if(a.out)a.el.style.display='none';},350);
+      if(caught===avs.length)back=performance.now()+2000;},
     stop(){}
   };
 }
@@ -725,34 +751,16 @@ function pileGame(){
   Composite.add(eng.world,[wall(FW/2,FLOOR()+50,FW*3,100),wall(-50,FH/2-3000,100,FH+6000),wall(FW+50,FH/2-3000,100,FH+6000)]);
   avs.forEach((a,i)=>{a.x=20+Math.random()*(FW-a.s-40);a.y=-a.s-i*AVS*.6-Math.random()*60;
     a.b=Bodies.rectangle(a.x+a.s/2,a.y+a.s/2,a.s,a.s,{restitution:.3,friction:.5,frictionAir:.008,angle:(Math.random()-.5)*.6});Composite.add(eng.world,a.b);});
-  const line=document.createElement('div');line.className='hline';field.appendChild(line);
-  const arrow=document.createElement('div');arrow.className='harrow';field.appendChild(arrow);
-  const M=px=>px/(AVS*.6); // метры: аватарка ≈ 0,6 м
-  let drag=null,fly=null,throws=[],done=false;
-  const stats=()=>setStats(`Бросок <b>${Math.min(3,throws.length+(fly?1:0)||1)}/3</b> · лучший <b>${fmt(Math.max(0,...throws.map(x=>x.h)))} м</b><span class="rec"> · рекорд ${fmt(best('pile')/10)} м</span>`);
-  stats();
-  function land(){
-    throws.push(fly);const h=fly.h;fly=null;
-    line.style.transform=`translateY(${Math.max(TOP(),FLOOR()-h*AVS*.6)}px)`;line.dataset.h=fmt(Math.max(...throws.map(x=>x.h)))+' м';line.classList.add('on');
-    stats();
-    if(throws.length>=3){done=true;const top=throws.reduce((m,x)=>x.h>m.h?x:m);const rec=setBest('pile',Math.round(top.h*10));
-      setTimeout(()=>showResult({title:'Три броска',score:`Выше всех: ${fmt(top.h)} м`,rec,label:'Выше всех улетел(а):',people:[{p:top.a.p,extra:fmt(top.h)+' м'}]}),400);}
-  }
+  let drag=null;
   return {
     step(dt){Engine.update(eng,Math.min(dt,1/30)*1000);
-      avs.forEach(a=>{a.x=a.b.position.x-a.s/2;a.y=a.b.position.y-a.s/2;a.r=a.b.angle*57.3;});
-      if(fly){const a=fly.a,h=M(FLOOR()-a.y-a.s);if(h>fly.h)fly.h=h;fly.t+=dt;
-        if(a.y<0){arrow.classList.add('on');arrow.style.transform=`translateX(${Math.min(FW-90,Math.max(10,a.x))}px)`;arrow.textContent=`↑ ${fmt(h)} м`;}else arrow.classList.remove('on');
-        if((fly.t>.6&&a.b.speed<.6)||fly.t>6)land();}
-    },
-    down(a,e){if(done||fly)return;const [x,y]=local(e);
+      avs.forEach(a=>{a.x=a.b.position.x-a.s/2;a.y=a.b.position.y-a.s/2;a.r=a.b.angle*57.3;});},
+    down(a,e){const [x,y]=local(e);
       drag={a,c:Constraint.create({pointA:{x,y},bodyB:a.b,pointB:{x:x-a.b.position.x,y:y-a.b.position.y},stiffness:.25,damping:.06,length:0}),x0:x,y0:y,moved:0};
       Composite.add(eng.world,drag.c);hideTip();},
     move(x,y){if(!drag)return;drag.c.pointA={x,y};drag.moved=Math.max(drag.moved,Math.hypot(x-drag.x0,y-drag.y0));},
-    up(){if(!drag)return 0;Composite.remove(eng.world,drag.c);const d=drag;drag=null;
-      if(d.moved>30&&d.a.b.velocity.y<-4&&!done){fly={a:d.a,h:M(FLOOR()-d.a.y-d.a.s),t:0};stats();}
-      return d.moved;},
-    stop(){line.remove();arrow.remove();avs.forEach(a=>{a.b=null;a.r=0;});Composite.clear(eng.world);Engine.clear(eng);}
+    up(){if(!drag)return 0;Composite.remove(eng.world,drag.c);const d=drag;drag=null;return d.moved;},
+    stop(){avs.forEach(a=>{a.b=null;a.r=0;});Composite.clear(eng.world);Engine.clear(eng);}
   };
 }
 
@@ -852,6 +860,7 @@ function tick(now){
 /* ---------- мышь и пальцы ---------- */
 const local=e=>{const r=field.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
 field.addEventListener('pointermove',e=>{const [x,y]=local(e);pointer.x=x;pointer.y=y;pointer.on=true;if(G&&G.move)G.move(x,y);
+  ring.style.transform=`translate(${x}px,${y}px)`;
   if(mode==='flee'&&e.pointerType==='mouse'&&G)G.start();});
 field.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')pointer.on=false;});
 field.addEventListener('pointerdown',e=>{const [x,y]=local(e);pointer.x=x;pointer.y=y;pointer.on=true;
@@ -862,8 +871,8 @@ field.addEventListener('pointerdown',e=>{const [x,y]=local(e);pointer.x=x;pointe
 field.addEventListener('pointerup',e=>{if(mode==='pile'&&G){const m=G.up();const el=e.target.closest('.av');
   if(el&&m<6&&performance.now()-(el._down||0)<350){hideTip();openP(el._a.p.id);}}
   if(e.pointerType!=='mouse')pointer.on=false;});
-field.addEventListener('pointerover',e=>{const el=e.target.closest('.av');if(el&&e.pointerType==='mouse'&&!el._a.out)showTip(el._a);});
-field.addEventListener('pointerout',e=>{const el=e.target.closest('.av');if(el&&e.pointerType==='mouse')hideTip();});
+field.addEventListener('pointerover',e=>{const el=e.target.closest('.av');if(el&&e.pointerType==='mouse'&&!el._a.out){showTip(el._a);if(GAMES[mode].ring)ring.classList.add('on');}});
+field.addEventListener('pointerout',e=>{const el=e.target.closest('.av');if(el&&e.pointerType==='mouse'){hideTip();ring.classList.remove('on');}});
 const hold=v=>{held=v||cur!==null;};
 
 build();
