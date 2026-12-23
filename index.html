@@ -137,7 +137,10 @@ button,input{font:inherit;color:inherit}
 .block p{margin:9px 0 26px;font-size:17px;line-height:23px;max-width:600px}
 .block .more{margin-top:auto;font-size:17px;line-height:17px}
 .block .more:hover{color:inherit;text-decoration:none}
-.block.pic{background:url(img/img_2304.jpg) 50% 22%/cover}
+/* глаза всегда в центре плашки: --ex/--ey — где они на фото (доля ширины и высоты), свои для каждого человека (доли до .5);
+   фото квадратное и увеличивается ровно настолько, чтобы закрыть плашку */
+.block.pic{padding:0;overflow:hidden;container-type:size}
+.block.pic img{position:absolute;left:50%;top:50%;max-width:none;width:max(calc(50cqw/var(--ex)),calc(50cqh/var(--ey)));aspect-ratio:1;object-fit:cover;transform:translate(calc(var(--ex)*-100%),calc(var(--ey)*-100%))}
 .block.pic .cap{position:absolute;left:0;top:0;padding:20px 14px 12px 20px;background:var(--pk2);color:var(--bk)}
 .on-pk{background:var(--pk2);color:var(--bk)}
 .on-gr{background:var(--gr);color:var(--bk)}
@@ -485,7 +488,7 @@ try{var n=performance.getEntriesByType('navigation')[0];if((!sessionStorage.getI
 
   <section class="blocks" id="about" aria-label="О проекте и разделы">
     <!-- фото: пока только Мартин; потом случайный человек с креативным профилем: «Один из нас» / «Одна из нас» -->
-    <div class="block pic"><div class="cap">Один из нас</div></div>
+    <div class="block pic"><img src="img/img_2304.jpg" alt="Мартин" style="--ex:.436;--ey:.418"><div class="cap">Один из нас</div></div>
     <div class="block on-pk">
       <div class="cap">О проекте</div>
       <h2>Место, где студенты B&amp;D находят друг друга</h2>
