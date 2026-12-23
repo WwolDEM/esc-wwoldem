@@ -107,3 +107,11 @@ window.ROOMS = {
     {t:'burst', text:'КИНО', cap:'Каждый месяц новый показ', date:''}
   ]}
 };
+
+/* Инициативы: карточки внизу главной. Поля: name, type, text, author, link + linkText, contact + contactText.
+   Пустое поле на карточке не показывается. Новая инициатива = новая строка в списке. */
+window.INITIATIVES=[
+  {name:'B&D знакомства',type:'Дейтинг',text:'Сайт знакомств для студентов B&D: анкета, лента, лайки и взаимные симпатии. Вход через Telegram.',
+   author:'Трифон Косс',link:'https://bnd-znakomstva.ru',linkText:'bnd-znakomstva.ru',contact:'https://t.me/bd_znakomstva',contactText:'Telegram'},
+  {name:'minime',type:'Скоро',text:'Проект только начинается, подробности появятся позже.',author:'',link:'',linkText:'',contact:'',contactText:''}
+];

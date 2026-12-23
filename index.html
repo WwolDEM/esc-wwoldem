@@ -140,8 +140,17 @@ button,input{font:inherit;color:inherit}
 .b-ye{background:var(--ye);color:var(--bk)}
 .b-vi{background:var(--bk);color:var(--vi)}
 .b-gr{background:var(--bk);color:var(--gr)}
-.b-in{background:#000;color:var(--wh);min-height:300px;scroll-margin-top:80px}
-.b-in .cap{color:var(--pk)}
+.inits{scroll-margin-top:80px;background:var(--bk)}
+.inits h2{margin:0;padding:30px 20px 18px;font-size:17px;line-height:20px;text-transform:uppercase;color:var(--pk)}
+.igrid{display:grid;grid-template-columns:1fr 1fr}
+.icard{background:#000;padding:24px 20px 26px;min-height:320px;display:flex;flex-direction:column}
+.icard:nth-child(even){border-left:1px solid #2a2a33}.icard:nth-child(n+3){border-top:1px solid #2a2a33}
+.icard .ty{font-size:14px;line-height:17px;text-transform:uppercase;color:#a6a6ad}
+.icard h3{margin:10px 0 14px;font-size:28px;line-height:31px;overflow-wrap:anywhere}
+.icard p{margin:0 0 28px;max-width:520px;font-size:17px;line-height:23px}
+.icard dl{margin:auto 0 0;display:grid;grid-template-columns:110px minmax(0,1fr);gap:9px 12px;font-size:15px;line-height:19px}
+.icard dt{color:#a6a6ad}.icard dd{margin:0;overflow-wrap:anywhere}
+.icard a{text-underline-offset:3px;transition:color .3s}.icard a:hover{color:var(--pk)}
 .goals{display:grid;grid-template-columns:1fr 1fr}
 .goals .block{aspect-ratio:auto;min-height:260px}
 .b-pk .more:hover{color:var(--bk)}
@@ -244,7 +253,9 @@ a.pph{display:block;color:inherit}
   .tile .ln{font-size:14px;line-height:18px;margin:6px 10px 0;padding:0}
   .tile .ini{font-size:56px}
   .tile .stk{font-size:18px;padding:7px 9px 6px;left:8px;top:8px}
-  .about,.goals{grid-template-columns:1fr}
+  .about,.goals,.igrid{grid-template-columns:1fr}
+  .inits h2{padding:24px 16px 14px}.icard{padding:20px 16px 24px;min-height:0}.icard:nth-child(even){border-left:0}.icard+.icard{border-top:1px solid #2a2a33}
+  .icard h3{font-size:22px;line-height:25px}.icard p{font-size:16px;line-height:22px;margin-bottom:22px}
   .block{padding:24px 16px 28px;gap:18px}
   .block h2,.block h3{font-size:22px;line-height:25px}
   .block p{font-size:16px;line-height:22px}
@@ -439,8 +450,8 @@ try{var n=performance.getEntriesByType('navigation')[0];if((!sessionStorage.getI
   <nav class="menu" aria-label="Разделы">
     <a href="students.html">Студенты</a>
     <a href="students.html?type=alumni">Выпускники</a>
-    <a href="#about">О проекте</a>
     <a href="#initiatives">Инициативы</a>
+    <a href="#about">О проекте</a>
   </nav>
   <button class="burger" id="burger" aria-expanded="false" aria-controls="sheet">Меню</button>
 </header>
@@ -450,8 +461,8 @@ try{var n=performance.getEntriesByType('navigation')[0];if((!sessionStorage.getI
   <nav>
     <a href="students.html">Студенты</a>
     <a href="students.html?type=alumni">Выпускники</a>
-    <a href="#about">О проекте</a>
     <a href="#initiatives">Инициативы</a>
+    <a href="#about">О проекте</a>
   </nav>
   <div class="soc"><a href="https://t.me/bd_znakomstva">Telegram</a><a href="#">VK</a></div>
 </div>
@@ -483,19 +494,16 @@ try{var n=performance.getEntriesByType('navigation')[0];if((!sessionStorage.getI
     </div>
   </section>
   <section class="goals" id="goals" aria-label="Зачем знакомиться"></section>
-  <!-- текст временный: содержание раздела уточняем у заказчика -->
-  <section class="block b-in" id="initiatives">
-    <div class="cap">Инициативы</div>
-    <h2>Здесь будут инициативы студентов</h2>
-    <p>Раздел пока собираем. Если у тебя есть идея, расскажи о ней.</p>
-    <a class="more" href="https://t.me/bd_znakomstva" style="align-self:flex-start">Написать в Telegram</a>
+  <section class="inits" id="initiatives" aria-labelledby="initsH">
+    <h2 id="initsH">Инициативы</h2>
+    <div class="igrid" id="igrid"></div>
   </section>
 </main>
 
 <footer class="foot">
   <svg class="logo-svg"><use href="#logo"/></svg>
   <nav>
-    <a href="students.html">Студенты</a><a href="students.html?type=alumni">Выпускники</a><a href="#about">О проекте</a><a href="#initiatives">Инициативы</a><a href="https://t.me/bd_znakomstva">Telegram</a><a href="#">VK</a>
+    <a href="students.html">Студенты</a><a href="students.html?type=alumni">Выпускники</a><a href="#initiatives">Инициативы</a><a href="#about">О проекте</a><a href="https://t.me/bd_znakomstva">Telegram</a><a href="#">VK</a>
   </nav>
   <p>esc — лаборатория проектов Института бизнеса и дизайна B&amp;D</p>
 </footer>
@@ -894,6 +902,12 @@ const hold=v=>{held=v||cur!==null;};
 build();
 {const list=available();startGame(list[Math.floor(Math.random()*list.length)]);}
 requestAnimationFrame(tick);
+
+/* ===== инициативы: карточки из data.js ===== */
+$('#igrid').innerHTML=(window.INITIATIVES||[]).map(x=>{
+  const row=(k,v,u)=>v?`<dt>${k}</dt><dd>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(v)}</a>`:esc(v)}</dd>`:'';
+  return `<article class="icard"><div class="ty">${esc(x.type||'')}</div><h3>${esc(x.name)}</h3>${x.text?`<p>${esc(x.text)}</p>`:''}
+  <dl>${row('Автор',x.author)}${row('Проект',x.linkText||x.link,x.link)}${row('Связаться',x.contactText||x.contact,x.contact)}</dl></article>`;}).join('');
 
 /* ===== рубрики: четыре блока, порядок как шахматка ===== */
 $('#goals').innerHTML=['project','friend','mentor','event'].map(k=>{const g=GOALS[k];return `<div class="block ${g.b}"><div class="cap">${g.name}</div><h3>${g.title}</h3><p>${g.text}</p><button class="more" data-goal="${k}" style="margin-top:auto;align-self:flex-start">Смотреть анкеты</button></div>`}).join('');
