@@ -141,6 +141,8 @@ button,input{font:inherit;color:inherit}
 .b-ye{background:var(--ye);color:var(--bk)}
 .b-vi{background:var(--bk);color:var(--vi)}
 .b-gr{background:var(--bk);color:var(--gr)}
+.b-st{background:var(--gr);color:var(--bk)}
+.b-st .more:hover{color:var(--bk);text-decoration:none}
 .inits{scroll-margin-top:80px;background:var(--bk)}
 .inits h2{margin:0;padding:30px 20px 18px;font-size:17px;line-height:20px;text-transform:uppercase;color:var(--pk)}
 .igrid{display:grid;grid-template-columns:1fr 1fr}
@@ -938,7 +940,9 @@ $('#igrid').innerHTML=(window.INITIATIVES||[]).map(x=>{
   <dl>${row('Автор',x.author)}${row('Проект',x.linkText||x.link,x.link)}${row('Связаться',x.contactText||x.contact,x.contact)}</dl></article>`;}).join('');
 
 /* ===== рубрики: четыре блока, порядок как шахматка ===== */
-$('#goals').innerHTML=['project','friend','mentor','event'].map(k=>{const g=GOALS[k];return `<div class="block ${g.b}"><div class="cap">${g.name}</div><h3>${g.title}</h3><p>${g.text}</p><button class="more" data-goal="${k}" style="margin-top:auto;align-self:flex-start">Смотреть анкеты</button></div>`}).join('');
+// первая карточка — короткое описание раздела «Студенты» (вместо цели «Проект»)
+const STUD=`<div class="block b-st"><div class="cap">Студенты</div><h3>Ты не один, ты в&nbsp;B&amp;D</h3><p>Найди своих для проекта или кофе на перемене</p><a class="more" href="students.html" style="margin-top:auto;align-self:flex-start">Смотреть анкеты</a></div>`;
+$('#goals').innerHTML=STUD+['friend','mentor','event'].map(k=>{const g=GOALS[k];return `<div class="block ${g.b}"><div class="cap">${g.name}</div><h3>${g.title}</h3><p>${g.text}</p><button class="more" data-goal="${k}" style="margin-top:auto;align-self:flex-start">Смотреть анкеты</button></div>`}).join('');
 document.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{location.href='students.html?tag=g:'+b.dataset.goal;});
 
 /* ===== панель анкеты ===== */
