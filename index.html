@@ -135,7 +135,8 @@ button,input{font:inherit;color:inherit}
 .block .cap{font-size:14px;text-transform:uppercase}
 .block h2,.block h3{font-weight:700;font-size:28px;line-height:31px;text-transform:uppercase;margin:0;max-width:560px}
 .block p{margin:0;font-size:18px;line-height:24px;max-width:560px}
-.block .by{margin-top:auto;font-size:18px}
+.block .by{margin-top:auto;align-self:flex-start;font-size:18px;text-underline-offset:3px;transition:color .3s}
+.block a.by:hover{color:var(--bk)}
 .b-pk{background:var(--pk2);color:var(--wh)}
 .b-ye{background:var(--ye);color:var(--bk)}
 .b-vi{background:var(--bk);color:var(--vi)}
@@ -499,10 +500,10 @@ try{var n=performance.getEntriesByType('navigation')[0];if((!sessionStorage.getI
   <section class="about" id="about">
     <div class="ph"><span class="tag big">О проекте</span></div>
     <div class="block b-pk">
-      <div class="cap">Лаборатория проектов B&amp;D</div>
+      <div class="cap">Дизайн-лаборатория B&amp;D</div>
       <h2>Место, где студенты B&amp;D находят друг друга</h2>
       <p>esc — клавиша выхода. Нажми её, чтобы выйти из рутины и одиночества: найти друзей, команду для проекта, наставника или компанию на событие.</p>
-      <div class="by">Делают студенты лаборатории esc</div>
+      <a class="by" href="https://obe.ru" target="_blank" rel="noopener">Над проектом работают студенты lab&amp;d</a>
     </div>
   </section>
   <section class="goals" id="goals" aria-label="Зачем знакомиться"></section>
