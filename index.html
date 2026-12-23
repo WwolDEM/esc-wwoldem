@@ -361,7 +361,7 @@ html.splash-on body{overflow:hidden}
 .mw.on .msg{opacity:1;transform:none;transition-delay:.15s}
 .mw.gone{opacity:0;visibility:hidden;pointer-events:none}
 /* мелкий счёт справа: рекорд в метрах или сколько поймано; метры летят над подброшенным фото */
-.stat{display:none;position:absolute;right:20px;top:14px;z-index:18;font-size:13px;line-height:18px;text-transform:uppercase;color:#a6a6ad;pointer-events:none;transition:color .4s}
+.stat{position:absolute;right:20px;top:14px;z-index:18;font-size:13px;line-height:18px;text-transform:uppercase;color:#a6a6ad;pointer-events:none;transition:color .4s}
 .stat.hit{color:var(--pk);transition:none}
 .mlab{position:absolute;left:0;top:0;z-index:17;font-weight:700;font-size:20px;line-height:24px;white-space:nowrap;color:var(--pk);pointer-events:none;transition:opacity .35s}
 .mlab.off{opacity:0}
@@ -966,7 +966,7 @@ document.querySelectorAll('#sheet nav a').forEach(a=>a.addEventListener('click',
 
 /* ===== заставка: лого, шкала и счёт анкет =====
    Число настоящее: все студенты и выпускники из data.js. Сколько бы их ни было, от 0 до конца всегда одно время
-   (LOAD), вместе с перелётом лого в шапку меньше 3 секунд.
+   (LOAD), вместе с перелётом лого в шапку около 2 секунд.
    Когда играет: при первом открытии сайта во вкладке (sessionStorage)
    и при перезагрузке без кэша (Cmd+Shift+R): тогда страница скачивается заново, а не берётся из кэша. */
 if(document.documentElement.classList.contains('splash-on')){(function(){
@@ -976,7 +976,7 @@ const nav=performance.getEntriesByType&&performance.getEntriesByType('navigation
 const fresh=!!(nav&&nav.encodedBodySize>0&&nav.transferSize>nav.encodedBodySize); // скачано заново, не из кэша
 if(seen&&!fresh){html.classList.remove('splash-on');splash.remove();return;}
 let flying=false,done=false,raf=0,t0=0;
-const LOAD=2.4,TOTAL=S.length+A.length,bar=$('#spBar'),num=$('#spNum');
+const LOAD=1.4,TOTAL=S.length+A.length,bar=$('#spBar'),num=$('#spNum');
 function show(k){bar.style.transform=`scaleX(${k})`;num.textContent=Math.round(TOTAL*k).toLocaleString('ru-RU');}
 function tick(n){if(flying)return;if(!t0)t0=n;const k=Math.min(1,(n-t0)/1000/LOAD);show(k);
   if(k===1){setTimeout(flyHome,120);return;}raf=requestAnimationFrame(tick);}
@@ -996,7 +996,7 @@ function flyHome(){
   setTimeout(finish,470);
 }
 function finish(){if(done)return;done=true;html.classList.remove('splash-on');splash.remove();}
-setTimeout(flyHome,3000);                                                 // страховка (вкладка в фоне и т.п.)
+setTimeout(flyHome,2200);                                                 // страховка (вкладка в фоне и т.п.)
 splash.addEventListener('click',flyHome);addEventListener('keydown',flyHome,{once:true});
 })();}
 
