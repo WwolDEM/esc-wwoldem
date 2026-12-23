@@ -71,7 +71,6 @@ button,input{font:inherit;color:inherit}
 .field{position:relative;height:max(640px,calc(100vh - 80px));max-height:880px;overflow:hidden;background:var(--bk)}
 .field-bar{position:absolute;left:20px;right:20px;bottom:18px;display:flex;justify-content:space-between;align-items:flex-end;z-index:20;pointer-events:none}
 .field-bar>*{pointer-events:auto;background:var(--bk);padding:2px 0}
-.field-bar .hint{font-size:14px;text-transform:uppercase;pointer-events:none}
 
 /* ===== карточка-анкета: квадратное фото + подпись, как плитка журнала ===== */
 .card{position:absolute;left:0;top:0;display:flex;width:340px;height:132px;background:var(--cardbg,#000);border:0;border-radius:0;padding:0;text-align:left;cursor:pointer;will-change:transform;--c:var(--gr)}
@@ -141,6 +140,8 @@ button,input{font:inherit;color:inherit}
 .b-ye{background:var(--ye);color:var(--bk)}
 .b-vi{background:var(--bk);color:var(--vi)}
 .b-gr{background:var(--bk);color:var(--gr)}
+.b-in{background:#000;color:var(--wh);min-height:300px;scroll-margin-top:80px}
+.b-in .cap{color:var(--pk)}
 .goals{display:grid;grid-template-columns:1fr 1fr}
 .goals .block{aspect-ratio:auto;min-height:260px}
 .b-pk .more:hover{color:var(--bk)}
@@ -227,7 +228,6 @@ a.pph{display:block;color:inherit}
   /* рой на телефоне: поле на весь экран, анкеты компактнее */
   .field{height:calc(100svh - 64px);min-height:560px;max-height:820px}
   .field-bar{left:16px;right:16px;bottom:14px}
-  .field-bar .hint{display:none}
   .card{width:230px;height:84px}.card .ph{width:84px}.card .ln{display:none}
   .card .tx{padding:9px 10px;gap:4px}.card .nm{font-size:17px;line-height:19px}.card .cr{font-size:10px;line-height:12px}
   .card.m{width:230px;height:84px}.card.m .ph{width:84px}.card.m .nm{font-size:17px;line-height:19px}.card.m .ini{font-size:28px}
@@ -315,11 +315,9 @@ html.splash-on body{overflow:hidden}
 .tip b{display:block;font-size:18px;line-height:20px;text-transform:uppercase}
 .tip b span{display:block;white-space:nowrap}
 .tip i{display:block;font-style:normal;font-size:12px;line-height:14px;text-transform:uppercase;color:var(--c);margin-top:6px}
-.tip u{display:block;text-decoration:none;font-size:11px;line-height:13px;text-transform:uppercase;color:#a6a6ad;margin-top:8px;padding-top:7px;border-top:1px solid #2a2a33}
 /* пойманные в «Побеге»: клик — анкета */
 .tray{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:19;display:flex;align-items:center;gap:6px;max-width:calc(100% - 340px);overflow:hidden}
 .tray:empty{display:none}
-.tray::before{content:"Пойманы:";font-size:12px;text-transform:uppercase;color:#a6a6ad;margin-right:6px;flex:none}
 .tray button{flex:none;width:40px;height:40px;padding:0;border:0;cursor:pointer;overflow:hidden;background:#000;animation:trayin .3s ease-out}
 .tray button img{width:100%;height:100%;object-fit:cover;display:block}
 .tray button .ini{font-size:14px}
@@ -342,23 +340,26 @@ html.splash-on body{overflow:hidden}
 .gb .st b{color:var(--wh);font-weight:700}
 .gb button{white-space:nowrap;border:0;background:none;padding:0;cursor:pointer;font-size:14px;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px;transition:color .3s}
 .gb button:hover{color:var(--pk)}
-/* виджет с названием взаимодействия: под лого, той же ширины; не кнопка, а «статус» */
-.mw{position:absolute;left:20px;top:14px;z-index:18;width:125px;display:flex;align-items:center;gap:7px;cursor:help;outline:none}
-.mw .dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--pk);animation:mwdot 1.6s ease-in-out infinite}
-@keyframes mwdot{50%{opacity:.25}}
-.mw .nm{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:15px;line-height:18px;font-weight:700;text-transform:uppercase;color:var(--pk);letter-spacing:.02em}
-.mw .msg{position:absolute;left:calc(100% + 8px);top:-8px;width:300px;padding:6px 10px 8px;background:var(--bk);font-size:14px;line-height:18px;color:#d8d8de;opacity:0;transform:translateX(-6px);pointer-events:none;transition:opacity .25s,transform .25s}
-.mw .msg b{display:none;font-size:12px;line-height:14px;text-transform:uppercase;color:var(--pk);margin-bottom:5px;letter-spacing:.02em}
-.mw.cut .msg b{display:block}
-.mw:hover .msg,.mw:focus-visible .msg,.mw.on .msg{opacity:1;transform:none}
+/* виджет под лого: в покое только многоточие, при наведении из него разворачивается название и рядом пояснение */
+.mw{position:absolute;left:10px;top:4px;z-index:18;height:38px;min-width:56px;padding:0 10px;display:flex;align-items:center;cursor:default;outline:none}
+.mw .dots{position:absolute;left:10px;top:50%;display:flex;gap:6px;margin-top:-3px;transition:opacity .2s}
+.mw .dots i{width:6px;height:6px;border-radius:50%;background:var(--pk);animation:mwhop 2.4s ease-in-out infinite}
+.mw .dots i:nth-child(2){animation-delay:.16s}.mw .dots i:nth-child(3){animation-delay:.32s}
+@keyframes mwhop{0%,36%,100%{transform:none}18%{transform:translateY(-6px)}}
+.mw .nm{white-space:nowrap;font-size:15px;line-height:18px;font-weight:700;text-transform:uppercase;color:var(--pk);letter-spacing:.02em;clip-path:inset(0 100% 0 0);transition:clip-path .35s cubic-bezier(.6,0,.2,1)}
+.mw .msg{position:absolute;left:157px;top:4px;width:300px;padding:6px 10px 8px;background:var(--bk);font-size:14px;line-height:18px;color:#d8d8de;opacity:0;transform:translateX(-6px);pointer-events:none;transition:opacity .25s,transform .25s}
+.mw:hover .dots,.mw:focus-visible .dots,.mw.on .dots{opacity:0}
+.mw:hover .nm,.mw:focus-visible .nm,.mw.on .nm{clip-path:inset(0)}
+.mw:hover .msg,.mw:focus-visible .msg,.mw.on .msg{opacity:1;transform:none;transition-delay:.15s}
 /* кольцо текста вокруг курсора («Кто здесь?», наведение на фото) */
 .ring{position:absolute;left:0;top:0;z-index:15;width:150px;height:150px;margin:-75px 0 0 -75px;pointer-events:none;opacity:0;transition:opacity .2s}
 .ring.on{opacity:1}
 .ring svg{width:100%;height:100%;overflow:visible;animation:ringspin 9s linear infinite}
 .ring text{font:700 11px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;fill:var(--pk)}
 @keyframes ringspin{to{transform:rotate(360deg)}}
-@media (max-width:820px){.mw{left:16px;top:12px;width:150px}.mw .nm{font-size:13px;line-height:16px}
-  .mw .msg{left:0;top:22px;width:min(300px,calc(100vw - 32px));font-size:13px;line-height:17px;padding:4px 0 8px}}
+@media (max-width:820px){.mw{left:6px;top:0;height:44px}.mw .nm{font-size:13px;line-height:16px}
+  .mw .msg{left:0;top:36px;width:min(300px,calc(100vw - 32px));font-size:13px;line-height:17px;padding:4px 10px 8px}}
+@media (prefers-reduced-motion:reduce){.mw .dots i,.ring svg{animation:none}.mw .nm,.mw .msg{transition:none}}
 /* результат */
 .res{position:absolute;left:50%;top:50%;z-index:25;width:min(560px,calc(100% - 32px));transform:translate(-50%,-46%);background:#000;padding:22px 22px 24px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 .res.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
@@ -384,7 +385,6 @@ html.splash-on body{overflow:hidden}
 .harrow{position:absolute;left:0;top:56px;z-index:17;background:var(--pk);font-weight:700;font-size:15px;padding:6px 8px 5px;opacity:0;pointer-events:none}
 .harrow.on{opacity:1}
 /* привет */
-.field[data-mode=hi] .tray::before{content:"Привет:"}
 .hi{position:absolute;left:50%;top:calc(50% + 22px);transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(var(--cols),var(--cell));gap:var(--gap)}
 .hole{position:relative;width:var(--cell);height:var(--cell);background:#000;overflow:hidden}
 .hole::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:#2a2a33}
@@ -437,6 +437,7 @@ try{var n=performance.getEntriesByType('navigation')[0];if((!sessionStorage.getI
     <a href="students.html">Студенты</a>
     <a href="students.html?type=alumni">Выпускники</a>
     <a href="#about">О проекте</a>
+    <a href="#initiatives">Инициативы</a>
   </nav>
   <button class="burger" id="burger" aria-expanded="false" aria-controls="sheet">Меню</button>
 </header>
@@ -447,6 +448,7 @@ try{var n=performance.getEntriesByType('navigation')[0];if((!sessionStorage.getI
     <a href="students.html">Студенты</a>
     <a href="students.html?type=alumni">Выпускники</a>
     <a href="#about">О проекте</a>
+    <a href="#initiatives">Инициативы</a>
   </nav>
   <div class="soc"><a href="https://t.me/bd_znakomstva">Telegram</a><a href="#">VK</a></div>
 </div>
@@ -459,7 +461,7 @@ try{var n=performance.getEntriesByType('navigation')[0];if((!sessionStorage.getI
   </div>
 
   <section class="field" id="field" aria-label="Студенты">
-    <div class="field-bar"><a class="more" href="students.html" id="allLink2">Все студенты</a><span class="hint">Наведи на фото — увидишь, кто это</span></div>
+    <div class="field-bar"><a class="more" href="students.html" id="allLink2">Все студенты</a></div>
   </section>
 
   
@@ -478,12 +480,19 @@ try{var n=performance.getEntriesByType('navigation')[0];if((!sessionStorage.getI
     </div>
   </section>
   <section class="goals" id="goals" aria-label="Зачем знакомиться"></section>
+  <!-- текст временный: содержание раздела уточняем у заказчика -->
+  <section class="block b-in" id="initiatives">
+    <div class="cap">Инициативы</div>
+    <h2>Здесь будут инициативы студентов</h2>
+    <p>Раздел пока собираем. Если у тебя есть идея, расскажи о ней.</p>
+    <a class="more" href="https://t.me/bd_znakomstva" style="align-self:flex-start">Написать в Telegram</a>
+  </section>
 </main>
 
 <footer class="foot">
   <svg class="logo-svg"><use href="#logo"/></svg>
   <nav>
-    <a href="students.html">Студенты</a><a href="students.html?type=alumni">Выпускники</a><a href="#about">О проекте</a><a href="https://t.me/bd_znakomstva">Telegram</a><a href="#">VK</a>
+    <a href="students.html">Студенты</a><a href="students.html?type=alumni">Выпускники</a><a href="#about">О проекте</a><a href="#initiatives">Инициативы</a><a href="https://t.me/bd_znakomstva">Telegram</a><a href="#">VK</a>
   </nav>
   <p>esc — лаборатория проектов Института бизнеса и дизайна B&amp;D</p>
 </footer>
@@ -647,8 +656,7 @@ const tip=document.createElement('div');tip.className='tip';field.appendChild(ti
 let tipA=null;
 function showTip(a){tipA=a;const [f,...rest]=a.p.n.split(' ');
   tip.style.setProperty('--c',col(a.p.g));
-  const hint=mode==='flee'?(a.out?'Клик — анкета':'Клик — поймать'):mode==='pile'?'Клик — анкета · тяни — подбрось':'Клик — анкета';
-  tip.innerHTML=`<b><span>${esc(f)}</span><span>${esc(rest.join(' '))}</span></b><i>${esc(a.p.d)}</i><u>${hint}</u>`;
+  tip.innerHTML=`<b><span>${esc(f)}</span><span>${esc(rest.join(' '))}</span></b><i>${esc(a.p.d)}</i>`;
   tip.classList.add('on');placeTip();}
 function hideTip(){tipA=null;tip.classList.remove('on');}
 function placeTip(){if(!tipA)return;const a=tipA,tw=tip.offsetWidth,th=tip.offsetHeight;
@@ -674,9 +682,8 @@ document.addEventListener('click',e=>{if(!mw.contains(e.target))mw.classList.rem
 mw.addEventListener('pointerdown',e=>e.stopPropagation());
 const ring=document.createElement('div');ring.className='ring';field.appendChild(ring);
 function renderWidget(){const g=GAMES[mode];
-  mw.innerHTML=`<span class="dot"></span><span class="nm">${g.name}</span><div class="msg"><b>${g.name}</b>${g.msg||''}</div>`;
+  mw.innerHTML=`<span class="dots"><i></i><i></i><i></i></span><span class="nm">${g.name}</span><div class="msg">${g.msg||''}</div>`;
   mw.setAttribute('aria-label',g.name+'. '+(g.msg||''));
-  const nm=mw.querySelector('.nm');mw.classList.toggle('cut',nm.scrollWidth>nm.clientWidth+1); // название не влезло — в подсказке пишем его целиком
   ring.innerHTML=g.ring?`<svg viewBox="-75 -75 150 150"><defs><path id="ringp" d="M0,-58a58,58 0 1,1 0,116a58,58 0 1,1 0,-116"/></defs><text><textPath href="#ringp" textLength="356">${g.ring}</textPath></text></svg>`:'';
   ring.classList.remove('on');}
 function renderBar(stats){
