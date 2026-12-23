@@ -128,33 +128,27 @@ button,input{font:inherit;color:inherit}
 
 
 /* ===== о проекте: анонс 50/50 + четыре рубрики ===== */
-.about{display:grid;grid-template-columns:1fr 1fr}
-.about .ph{position:relative;aspect-ratio:auto;min-height:440px;background:url(img/img_2304.jpg) center/cover}
-.about .ph .tag{position:absolute;left:0;top:0}
-.block{padding:30px 24px 34px;display:flex;flex-direction:column;gap:24px;min-height:100%}
-.block .cap{font-size:14px;text-transform:uppercase}
-.block h2,.block h3{font-weight:700;font-size:28px;line-height:31px;text-transform:uppercase;margin:0;max-width:560px}
-.block p{margin:0;font-size:18px;line-height:24px;max-width:560px}
-.block .by{margin-top:auto;align-self:flex-start;font-size:18px;text-underline-offset:3px;transition:color .3s}
-.block a.by:hover{color:var(--bk)}
-.b-pk{background:var(--pk2);color:var(--wh)}
-.b-ye{background:var(--ye);color:var(--bk)}
-.b-vi{background:var(--bk);color:var(--vi)}
-.b-gr{background:var(--bk);color:var(--gr)}
-.b-st{background:var(--gr);color:var(--bk)}
-.b-st .more:hover{color:var(--bk);text-decoration:none}
-.goals{display:grid;grid-template-columns:1fr 1fr}
-.goals .block{aspect-ratio:auto;min-height:260px}
-.b-pk .more:hover{color:var(--bk)}
-.b-ye .more:hover{color:var(--wh)}
+/* сетка блоков: две колонки, все одной высоты; рубрика и ссылка на равном расстоянии от краёв;
+   на цветном фоне текст чёрный, на чёрном цветной */
+.blocks{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(260px,auto)}
+.block{position:relative;padding:20px;display:flex;flex-direction:column;align-items:flex-start}
+.block .cap{font-size:14px;line-height:14px;text-transform:uppercase}
+.block h2{margin:22px 0 0;font-weight:700;font-size:clamp(19px,1.5vw,28px);line-height:1.12;text-transform:uppercase}
+.block p{margin:9px 0 26px;font-size:17px;line-height:23px;max-width:600px}
+.block .more{margin-top:auto;font-size:17px;line-height:17px}
+.block .more:hover{color:inherit;text-decoration:none}
+.block.pic{background:url(img/img_2304.jpg) 50% 22%/cover}
+.block.pic .cap{position:absolute;left:0;top:0;padding:20px 14px 12px 20px;background:var(--pk2);color:var(--bk)}
+.on-pk{background:var(--pk2);color:var(--bk)}
+.on-gr{background:var(--gr);color:var(--bk)}
+.on-vi{background:var(--vi);color:var(--bk)}
+.dk-vi{background:var(--bk);color:var(--vi)}
+.dk-gr{background:var(--bk);color:var(--gr)}
+@media (min-width:1101px){.block h2{white-space:nowrap}}
 
 /* ===== подвал ===== */
-.foot{background:var(--g1);padding:40px 20px 36px;text-align:center}
-.foot .logo-svg{width:min(400px,70vw);height:auto;aspect-ratio:125/50;margin:0 auto}
-.foot nav{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 40px;margin-top:40px;font-weight:700;font-size:18px}
-.foot nav a{text-decoration:none;transition:color .3s}
-.foot nav a:hover{color:var(--pk)}
-.foot p{margin:28px 0 0;font-size:15px;color:#bdbdbd}
+.foot{background:var(--g1);padding:14px 20px;font-size:14px;line-height:18px;color:#a6a6ad}
+.foot p{margin:0}
 
 /* ===== панель анкеты ===== */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:40;opacity:0;pointer-events:none;transition:opacity .3s}
@@ -245,13 +239,11 @@ a.pph{display:block;color:inherit}
   .tile .ln{font-size:14px;line-height:18px;margin:6px 10px 0;padding:0}
   .tile .ini{font-size:56px}
   .tile .stk{font-size:18px;padding:7px 9px 6px;left:8px;top:8px}
-  .about,.goals{grid-template-columns:1fr}
-  .block{padding:24px 16px 28px;gap:18px}
-  .block h2,.block h3{font-size:22px;line-height:25px}
-  .block p{font-size:16px;line-height:22px}
-  .goals .block{min-height:0}
-  .foot{padding:32px 16px 28px}
-  .foot nav{gap:10px 22px;font-size:16px;margin-top:28px}
+  .blocks{grid-template-columns:1fr;grid-auto-rows:minmax(220px,auto)}
+  .block{padding:16px}.block.pic{min-height:300px}.block.pic .cap{padding:16px 12px 11px 16px}
+  .block h2{margin-top:18px;font-size:21px;line-height:24px}
+  .block p{font-size:16px;line-height:22px;margin-bottom:22px}
+  .foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom));font-size:13px}
   .sheet{padding:0 16px calc(24px + env(safe-area-inset-bottom))}
   .sheet nav a{font-size:clamp(30px,9.4vw,40px)}
   .panel{width:100%}
@@ -360,6 +352,11 @@ html.splash-on body{overflow:hidden}
 .mw.on .dots{opacity:0}
 .mw.on .msg{opacity:1;transform:none;transition-delay:.15s}
 .mw.gone{opacity:0;visibility:hidden;pointer-events:none}
+/* никого не удалось поймать: фраза и ссылка на приложение (window.APP в data.js) */
+.nudge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:17;width:max-content;max-width:calc(100% - 40px);background:#000;padding:22px 24px 24px;text-align:center;font-size:20px;line-height:26px;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+.nudge.on{opacity:1;visibility:visible;transition:opacity .35s}
+.nudge a{color:var(--pk);font-weight:700;text-underline-offset:4px}
+.nudge a:hover{color:var(--wh)}
 /* мелкий счёт справа: рекорд в метрах или сколько поймано; метры летят над подброшенным фото */
 .stat{position:absolute;right:20px;top:14px;z-index:18;font-size:13px;line-height:18px;text-transform:uppercase;color:#a6a6ad;pointer-events:none;transition:color .4s}
 .stat.hit{color:var(--pk);transition:none}
@@ -486,24 +483,44 @@ try{var n=performance.getEntriesByType('navigation')[0];if((!sessionStorage.getI
     <div class="grid" id="grid"></div>
   </section>
 
-  <section class="about" id="about">
-    <div class="ph"><span class="tag big">О проекте</span></div>
-    <div class="block b-pk">
-      <div class="cap">Дизайн-лаборатория B&amp;D</div>
+  <section class="blocks" id="about" aria-label="О проекте и разделы">
+    <!-- фото: пока только Мартин; потом случайный человек с креативным профилем: «Один из нас» / «Одна из нас» -->
+    <div class="block pic"><div class="cap">Один из нас</div></div>
+    <div class="block on-pk">
+      <div class="cap">О проекте</div>
       <h2>Место, где студенты B&amp;D находят друг друга</h2>
       <p>esc — клавиша выхода. Нажми её, чтобы выйти из рутины и одиночества: найти друзей, команду для проекта, наставника или компанию на событие.</p>
-      <a class="by" href="https://obe.ru" target="_blank" rel="noopener">Над проектом работают студенты lab&amp;d</a>
+      <a class="more" href="https://obe.ru" target="_blank" rel="noopener">Над проектом работают студенты lab&amp;d</a>
+    </div>
+    <div class="block on-gr">
+      <div class="cap">Студенты</div>
+      <h2>Ты не один, ты в&nbsp;B&amp;D</h2>
+      <p>Найди своих для проекта или кофе на перемене</p>
+      <a class="more" href="students.html">Смотреть анкеты</a>
+    </div>
+    <div class="block dk-vi" id="initiatives" style="scroll-margin-top:80px">
+      <div class="cap">Инициативы</div>
+      <h2>Чаты, блоги, пет-проекты</h2>
+      <p>Участники делятся кейсами, тестируют, советуют</p>
+      <a class="more" href="initiatives.html">Да или Нет?</a>
+    </div>
+    <div class="block dk-gr">
+      <div class="cap">Выпускники</div>
+      <h2>Учёба заканчивается, люди остаются</h2>
+      <p>После выпуска хочется выдохнуть и наконец жить свою взрослую жизнь. Наше комьюнити не обязанность, а точка встреч и опоры.</p>
+      <a class="more" href="students.html?type=alumni">Смотреть анкеты</a>
+    </div>
+    <div class="block on-vi">
+      <div class="cap">Событие</div>
+      <h2>Эфемера</h2>
+      <p>Фестиваль визуального искусства и цифровой культуры: выставка студенческих работ, воркшопы, дискуссии, подведение итогов конкурса. Время — тема конкурса 2027 года.</p>
+      <a class="more" href="https://chaika-av.github.io/ephemera/" target="_blank" rel="noopener">Тизер</a>
     </div>
   </section>
-  <section class="goals" id="goals" aria-label="Зачем знакомиться"></section>
 </main>
 
 <footer class="foot">
-  <svg class="logo-svg"><use href="#logo"/></svg>
-  <nav>
-    <a href="students.html">Студенты</a><a href="students.html?type=alumni">Выпускники</a><a href="initiatives.html">Инициативы</a><a href="#about">О проекте</a><a href="https://t.me/bd_znakomstva">Telegram</a><a href="#">VK</a>
-  </nav>
-  <p>esc — лаборатория проектов Института бизнеса и дизайна B&amp;D</p>
+  <p>esc — проект дизайн-лаборатории lab&amp;d Института бизнеса и дизайна B&amp;D</p>
 </footer>
 
 <div class="scrim" id="scrim"></div>
@@ -731,7 +748,7 @@ res.addEventListener('click',e=>{const b=e.target.closest('[data-id],[data-r]');
 function startGame(name){
   if(G&&G.stop)G.stop();G=null;res.classList.remove('on');hideTip();
   avs.forEach(a=>{a.out=false;a.el.classList.remove('caught','win');a.el.style.display='';});
-  mode=name;field.dataset.mode=name;tray.innerHTML='';
+  mode=name;field.dataset.mode=name;nudge.classList.remove('on');tray.innerHTML='';
   renderBar();renderWidget();setStat('');
   G=name==='flee'?fleeGame():name==='pile'?pileGame():name==='hi'?hiGame():slotGame();
 }
@@ -739,17 +756,22 @@ function startGame(name){
 /* ---------- Побег: лови убегающих ---------- */
 const caughtIds=new Set(); // пойманные не возвращаются до перезагрузки страницы
 function toTray(p){const tb=document.createElement('button');tb.dataset.id=p.id;tb.innerHTML=photo(p);tb.title=p.n+' · '+p.d;tb.setAttribute('aria-label',p.n);tb.onclick=e=>{e.stopPropagation();openP(p.id);};tray.appendChild(tb);}
+const nudge=document.createElement('div');nudge.className='nudge';field.appendChild(nudge);
+nudge.innerHTML=`Поймать взгляд непросто.<br>Познакомиться проще в <a href="${esc(APP.url)}" target="_blank" rel="noopener">${esc(APP.name)}</a>`;
+nudge.addEventListener('pointerdown',e=>e.stopPropagation());
+const TRIES=4,CHASE=12; // показать после 4 промахов или 12 секунд погони, если никто не пойман
 function fleeGame(){
   scatter();
   avs.forEach(a=>{if(caughtIds.has(a.p.id)){a.out=true;a.el.style.display='none';toTray(a.p);}});
   if(caughtIds.size)setStat('поймано '+caughtIds.size);
+  let miss=0,chase=0;const tired=()=>{if(!caughtIds.size&&(miss>=TRIES||chase>=CHASE))nudge.classList.add('on');};
   avs.forEach(a=>{const ang=Math.random()*6.28;a.vx=Math.cos(ang)*30;a.vy=Math.sin(ang)*30;});
   return {
     step(dt){
-      const R=mobileMode?120:200,boost=1+caughtIds.size*.08;
+      const R=mobileMode?120:200,boost=1+caughtIds.size*.08;let near=false;
       avs.forEach(a=>{if(a.out)return;
         const cx=a.x+a.s/2,cy=a.y+a.s/2,dx=cx-pointer.x,dy=cy-pointer.y,d=Math.hypot(dx,dy)||1;
-        if(pointer.on&&d<R){const f=(1-d/R)*2800*boost;a.vx+=dx/d*f*dt;a.vy+=dy/d*f*dt;}
+        if(pointer.on&&d<R){near=true;const f=(1-d/R)*2800*boost;a.vx+=dx/d*f*dt;a.vy+=dy/d*f*dt;}
         a.vx+=(Math.random()-.5)*80*dt;a.vy+=(Math.random()-.5)*80*dt;
         a.vx*=Math.pow(.4,dt);a.vy*=Math.pow(.4,dt);
         const sp=Math.hypot(a.vx,a.vy),max=(mobileMode?300:420)*boost;if(sp>max){a.vx*=max/sp;a.vy*=max/sp;}
@@ -759,9 +781,11 @@ function fleeGame(){
         if(a.y<TOP()){a.y=TOP();a.vy=Math.abs(a.vy);}if(a.y>FLOOR()-a.s){a.y=FLOOR()-a.s;a.vy=-Math.abs(a.vy);}
         a.r+=(a.vx*.03-a.r)*Math.min(1,dt*6);
       });
+      if(near){chase+=dt;tired();}
     },
     start(){},
-    hit(a){if(a.out)return;a.out=true;caughtIds.add(a.p.id);a.el.classList.add('caught');hideTip();toTray(a.p);
+    miss(){miss++;tired();},
+    hit(a){if(a.out)return;a.out=true;nudge.classList.remove('on');caughtIds.add(a.p.id);a.el.classList.add('caught');hideTip();toTray(a.p);
       setStat('поймано '+caughtIds.size,true);
       setTimeout(()=>{if(a.out)a.el.style.display='none';},350);},
     stop(){}
@@ -902,7 +926,7 @@ field.addEventListener('pointermove',e=>{const [x,y]=local(e);pointer.x=x;pointe
 field.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')pointer.on=false;});
 field.addEventListener('pointerdown',e=>{const [x,y]=local(e);pointer.x=x;pointer.y=y;pointer.on=true;
   const el=e.target.closest('.av');if(!G)return;
-  if(mode==='flee'){G.start();if(el)G.hit(el._a);}
+  if(mode==='flee'){G.start();if(el)G.hit(el._a);else if(!e.target.closest('a,button'))G.miss();}
   if(mode==='pile'&&el){e.preventDefault();el.setPointerCapture(e.pointerId);G.down(el._a,e);el._down=performance.now();}
 });
 field.addEventListener('pointerup',e=>{if(mode==='pile'&&G){const m=G.up();const el=e.target.closest('.av');
@@ -916,12 +940,6 @@ build();
 {const list=available();startGame(list[Math.floor(Math.random()*list.length)]);}
 requestAnimationFrame(tick);
 
-/* ===== рубрики: четыре блока, порядок как шахматка ===== */
-// первые две карточки — короткие описания разделов «Студенты» и «Инициативы»
-const STUD=`<div class="block b-st"><div class="cap">Студенты</div><h3>Ты не один, ты в&nbsp;B&amp;D</h3><p>Найди своих для проекта или кофе на перемене</p><a class="more" href="students.html" style="margin-top:auto;align-self:flex-start">Смотреть анкеты</a></div>`;
-const INIT=`<div class="block b-vi" id="initiatives" style="scroll-margin-top:80px"><div class="cap">Инициативы</div><h3>Чаты, блоги, пет-проекты</h3><p>Участники делятся кейсами, тестируют, советуют</p><a class="more" href="initiatives.html" style="margin-top:auto;align-self:flex-start">Да или Нет?</a></div>`;
-$('#goals').innerHTML=STUD+INIT+['mentor','event'].map(k=>{const g=GOALS[k];return `<div class="block ${g.b}"><div class="cap">${g.name}</div><h3>${g.title}</h3><p>${g.text}</p><button class="more" data-goal="${k}" style="margin-top:auto;align-self:flex-start">Смотреть анкеты</button></div>`}).join('');
-document.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{location.href='students.html?tag=g:'+b.dataset.goal;});
 
 /* ===== панель анкеты ===== */
 function openP(id){

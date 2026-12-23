@@ -108,10 +108,11 @@ window.ROOMS = {
   ]}
 };
 
-/* Инициативы: карточки на странице initiatives.html. Поля: id (латиницей, не менять: к нему привязаны голоса), name, type, text, author, link + linkText, contact + contactText.
+/* Инициативы: карточки на странице initiatives.html. Поля: id (латиницей, не менять: к нему привязаны голоса), name, type, img (картинка 16:9), text, author, link + linkText, contact + contactText.
    Пустое поле на карточке не показывается. Новая инициатива = новая строка в списке. */
+window.APP={name:'Знакомствах',url:'https://bnd-znakomstva.ru'}; // приложение для знакомств: ссылка из «Поймай взгляд», name стоит после «проще в»; потом адрес на сервере института
 window.INITIATIVES=[
-  {id:'bnd-znakomstva',name:'B&D знакомства',type:'Дейтинг',text:'Сайт знакомств для студентов B&D: анкета, лента, лайки и взаимные симпатии. Вход через Telegram.',
+  {id:'bnd-znakomstva',name:'Знакомства',type:'Дейтинг',img:'',text:'Сайт знакомств для студентов B&D: анкета, лента, лайки и взаимные симпатии. Вход через Telegram.',
    author:'Трифон Косс',link:'https://bnd-znakomstva.ru',linkText:'bnd-znakomstva.ru',contact:'https://t.me/bd_znakomstva',contactText:'Telegram'},
-  {id:'minime',name:'minime',type:'Скоро',text:'Проект только начинается, подробности появятся позже.',author:'',link:'',linkText:'',contact:'',contactText:''}
+  {id:'minime',name:'minime',type:'Скоро',img:'',text:'Проект только начинается, подробности появятся позже.',author:'',link:'',linkText:'',contact:'',contactText:''}
 ];

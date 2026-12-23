@@ -146,12 +146,8 @@ button,input{font:inherit;color:inherit}
 .b-ye .more:hover{color:var(--wh)}
 
 /* ===== подвал ===== */
-.foot{background:var(--g1);padding:40px 20px 36px;text-align:center}
-.foot .logo-svg{width:min(400px,70vw);height:auto;aspect-ratio:125/50;margin:0 auto}
-.foot nav{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 40px;margin-top:40px;font-weight:700;font-size:18px}
-.foot nav a{text-decoration:none;transition:color .3s}
-.foot nav a:hover{color:var(--pk)}
-.foot p{margin:28px 0 0;font-size:15px;color:#bdbdbd}
+.foot{background:var(--g1);padding:14px 20px;font-size:14px;line-height:18px;color:#a6a6ad}
+.foot p{margin:0}
 
 /* ===== панель анкеты ===== */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:40;opacity:0;pointer-events:none;transition:opacity .3s}
@@ -248,8 +244,7 @@ a.pph{display:block;color:inherit}
   .block h2,.block h3{font-size:22px;line-height:25px}
   .block p{font-size:16px;line-height:22px}
   .goals .block{min-height:0}
-  .foot{padding:32px 16px 28px}
-  .foot nav{gap:10px 22px;font-size:16px;margin-top:28px}
+  .foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom));font-size:13px}
   .sheet{padding:0 16px calc(24px + env(safe-area-inset-bottom))}
   .sheet nav a{font-size:clamp(30px,9.4vw,40px)}
   .panel{width:100%}
@@ -453,11 +448,7 @@ html.splash-on body{overflow:hidden}
   <div class="grid" id="grid" aria-live="polite"></div>
 </main>
 <footer class="foot">
-  <svg class="logo-svg"><use href="#logo"/></svg>
-  <nav>
-    <a href="students.html" data-sec="students">Студенты</a><a href="students.html?type=alumni" data-sec="alumni">Выпускники</a><a href="initiatives.html">Инициативы</a><a href="index.html#about">О проекте</a><a href="https://t.me/bd_znakomstva">Telegram</a><a href="#">VK</a>
-  </nav>
-  <p>esc — лаборатория проектов Института бизнеса и дизайна B&amp;D</p>
+  <p>esc — проект дизайн-лаборатории lab&amp;d Института бизнеса и дизайна B&amp;D</p>
 </footer>
 
 <div class="scrim" id="scrim"></div>
